@@ -66,12 +66,16 @@ export default function OwlApp() {
       setToken(t);
       setScreen("overview");
     }
-    loadHealth();
+    loadHealth().catch((err) => {
+      setStatusMessage(err instanceof Error ? err.message : "Failed to load system health.");
+    });
   }, []);
 
   useEffect(() => {
     if (token && !demoMode) {
-      refreshAll();
+      refreshAll().catch((err) => {
+        setStatusMessage(err instanceof Error ? err.message : "Failed to refresh workspace.");
+      });
     }
   }, [token, demoMode]);
 
@@ -80,7 +84,7 @@ export default function OwlApp() {
     if (["COMPLETED", "FAILED", "CANCELLED"].includes(selectedTask.state)) return;
 
     const controller = new AbortController();
-    (async () => {
+    const streamEvents = async () => {
       try {
         const res = await fetch(`${API_BASE}/tasks/${selectedTask.id}/stream`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -103,7 +107,7 @@ export default function OwlApp() {
                 if (parsed.id) {
                   setTaskEvents((prev) => (prev.some((e) => e.id === parsed.id) ? prev : [...prev, parsed]));
                 } else if (parsed.state) {
-                  openTask(selectedTask.id, "live");
+                  await openTask(selectedTask.id, "live");
                 }
               } catch {
                 // ignore malformed chunk
@@ -111,10 +115,16 @@ export default function OwlApp() {
             }
           }
         }
-      } catch {
-        // aborted on unmount or state change
+      } catch (err) {
+        if (!(err instanceof DOMException && err.name === "AbortError")) {
+          setStatusMessage(err instanceof Error ? err.message : "Live event stream disconnected.");
+        }
       }
-    })();
+    };
+
+    streamEvents().catch((err) => {
+      setStatusMessage(err instanceof Error ? err.message : "Live event stream error.");
+    });
 
     return () => controller.abort();
   }, [screen, selectedTask?.id, selectedTask?.state, token, demoMode]);
@@ -361,8 +371,9 @@ export default function OwlApp() {
             <form onSubmit={handleAuth} className="space-y-4">
               {authMode === "register" && (
                 <div>
-                  <label className="block text-[12px] font-medium text-owl-muted mb-1">Name</label>
+                  <label htmlFor="auth-name" className="block text-[12px] font-medium text-owl-muted mb-1">Name</label>
                   <input
+                    id="auth-name"
                     type="text"
                     required
                     value={name}
@@ -373,8 +384,9 @@ export default function OwlApp() {
                 </div>
               )}
               <div>
-                <label className="block text-[12px] font-medium text-owl-muted mb-1">Email</label>
+                <label htmlFor="auth-email" className="block text-[12px] font-medium text-owl-muted mb-1">Email</label>
                 <input
+                  id="auth-email"
                   type="email"
                   required
                   value={email}
@@ -384,8 +396,9 @@ export default function OwlApp() {
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-owl-muted mb-1">Password</label>
+                <label htmlFor="auth-password" className="block text-[12px] font-medium text-owl-muted mb-1">Password</label>
                 <input
+                  id="auth-password"
                   type="password"
                   required
                   minLength={8}
@@ -823,16 +836,16 @@ export default function OwlApp() {
             <h1 className="text-[24px] font-semibold">Repositories</h1>
             <form onSubmit={handleConnectRepo} className="bg-owl-surface border border-owl-border rounded-lg p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
               <div>
-                <label className="block text-[12px] text-owl-muted mb-1">Repository Name</label>
-                <input required value={newRepoName} onChange={(e) => setNewRepoName(e.target.value)} placeholder="sample-repo" className="w-full px-3 py-1.5 text-[13px] bg-owl-bg border border-owl-border rounded-md" />
+                <label htmlFor="repo-name" className="block text-[12px] text-owl-muted mb-1">Repository Name</label>
+                <input id="repo-name" required value={newRepoName} onChange={(e) => setNewRepoName(e.target.value)} placeholder="sample-repo" className="w-full px-3 py-1.5 text-[13px] bg-owl-bg border border-owl-border rounded-md" />
               </div>
               <div>
-                <label className="block text-[12px] text-owl-muted mb-1">Local Path</label>
-                <input required value={newRepoPath} onChange={(e) => setNewRepoPath(e.target.value)} placeholder="D:\OWL\packages\sample-repo" className="w-full px-3 py-1.5 text-[13px] bg-owl-bg border border-owl-border rounded-md" />
+                <label htmlFor="repo-local-path" className="block text-[12px] text-owl-muted mb-1">Local Path</label>
+                <input id="repo-local-path" required value={newRepoPath} onChange={(e) => setNewRepoPath(e.target.value)} placeholder="D:\OWL\packages\sample-repo" className="w-full px-3 py-1.5 text-[13px] bg-owl-bg border border-owl-border rounded-md" />
               </div>
               <div>
-                <label className="block text-[12px] text-owl-muted mb-1">Permission Level</label>
-                <select value={newRepoPerm} onChange={(e) => setNewRepoPerm(e.target.value)} className="w-full px-3 py-1.5 text-[13px] bg-owl-bg border border-owl-border rounded-md">
+                <label htmlFor="repo-permission" className="block text-[12px] text-owl-muted mb-1">Permission Level</label>
+                <select id="repo-permission" value={newRepoPerm} onChange={(e) => setNewRepoPerm(e.target.value)} className="w-full px-3 py-1.5 text-[13px] bg-owl-bg border border-owl-border rounded-md">
                   <option value="read_only">read_only</option>
                   <option value="branch_modify">branch_modify</option>
                   <option value="pr_create">pr_create</option>

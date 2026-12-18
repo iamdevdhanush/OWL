@@ -12,6 +12,12 @@ import {
   toolStep,
   waitStep,
 } from "@future-agi/omega-core";
+import {
+  validateCapabilityExecutorPath,
+  validateCliPayloadPath,
+  validateRepoPath,
+  validateStorePath,
+} from "./security.js";
 
 export interface WorkflowStepDef {
   step_key: string;
@@ -46,14 +52,19 @@ function ensureStoreKey(): void {
   }
 }
 
+const ALLOWED_PYTHON_BINS = new Set(["python", "python3", "python.exe"]);
+
 async function invokeCapabilityExecutor(
   executorScript: string,
   argsPayload: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
+  const safeExecutor = validateCapabilityExecutorPath(executorScript);
+  const rawBin = (process.env.OWL_PYTHON_BIN || "python").trim();
+  const pyBin = ALLOWED_PYTHON_BINS.has(rawBin) ? rawBin : "python";
   return new Promise((resolve, reject) => {
-    const pyBin = process.env.OWL_PYTHON_BIN || "python";
-    const child = spawn(pyBin, [executorScript], {
+    const child = spawn(pyBin, [safeExecutor], {
       stdio: ["pipe", "pipe", "pipe"],
+      shell: false,
       env: process.env,
     });
     let stdout = "";
@@ -84,7 +95,12 @@ export async function runOwlOmegaWorkflow(payload: OmegaTaskPayload): Promise<{
 }> {
   ensureStoreKey();
   const runId = payload.run_id || `owl-${payload.task_id}`;
-  const storePath = payload.store_path || join(process.cwd(), ".omega_runs", `${runId}.json`);
+  const rawStorePath = payload.store_path || join(process.cwd(), ".omega_runs", `${runId}.json`);
+  const storePath = validateStorePath(rawStorePath);
+  const safeRepoPath = validateRepoPath(payload.repo_path);
+  const safeExecutorPath = payload.capability_executor
+    ? validateCapabilityExecutorPath(payload.capability_executor)
+    : undefined;
   mkdirSync(dirname(storePath), { recursive: true });
 
   const store = new FileWorkflowRunStore(storePath);
@@ -131,8 +147,8 @@ export async function runOwlOmegaWorkflow(payload: OmegaTaskPayload): Promise<{
       });
 
       let result: Record<string, unknown>;
-      if (payload.capability_executor && existsSync(payload.capability_executor)) {
-        result = await invokeCapabilityExecutor(payload.capability_executor, args);
+      if (safeExecutorPath && existsSync(safeExecutorPath)) {
+        result = await invokeCapabilityExecutor(safeExecutorPath, args);
       } else {
         result = {
           stepKey: args.stepKey,
@@ -175,7 +191,7 @@ export async function runOwlOmegaWorkflow(payload: OmegaTaskPayload): Promise<{
           stepKey: step.step_key,
           capability: step.capability,
           title: step.title,
-          repoPath: payload.repo_path,
+          repoPath: safeRepoPath,
           permissionLevel: payload.permission_level,
           prompt: payload.prompt,
           priorContext: lastNodeId === "input" ? "{{input}}" : `{{nodes.${lastNodeId}}}`,
@@ -229,7 +245,7 @@ export async function runOwlOmegaWorkflow(payload: OmegaTaskPayload): Promise<{
     input: {
       taskId: payload.task_id,
       prompt: payload.prompt,
-      repoPath: payload.repo_path,
+      repoPath: safeRepoPath,
       permissionLevel: payload.permission_level,
     },
   };
@@ -286,27 +302,26 @@ export async function runOwlOmegaWorkflow(payload: OmegaTaskPayload): Promise<{
 }
 
 async function main(): Promise<void> {
-  const inputPath = process.argv[2];
-  if (!inputPath) {
+  const rawInputPath = process.argv[2];
+  if (!rawInputPath) {
     console.error("Usage: node dist/index.js <task-payload.json>");
     process.exit(2);
   }
-  const raw = readFileSync(inputPath, "utf-8");
+  const safeInputPath = validateCliPayloadPath(rawInputPath);
+  const raw = readFileSync(safeInputPath, "utf-8");
   const payload = JSON.parse(raw) as OmegaTaskPayload;
 
-  try {
-    await runOwlOmegaWorkflow(payload);
-  } catch (err) {
+  await runOwlOmegaWorkflow(payload);
+}
+
+const isCliEntry = process.argv[1]?.endsWith("index.js");
+if (isCliEntry) {
+  main().catch((err) => {
     const msg = err instanceof Error ? err.message : String(err);
     emit({
       type: "omega_error",
       error: msg,
     });
     process.exit(1);
-  }
-}
-
-const isCliEntry = process.argv[1]?.endsWith("index.js");
-if (isCliEntry) {
-  main();
+  });
 }
