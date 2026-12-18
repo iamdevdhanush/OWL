@@ -8,7 +8,7 @@ from typing import Any
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import PlainTextResponse
-from sqlalchemy import desc, select
+from sqlalchemy import desc, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sse_starlette.sse import EventSourceResponse
 
@@ -913,6 +913,20 @@ async def runner_next_task(runner_name: str = Query(...), db: AsyncSession = Dep
         return {"task": None}
 
     is_recovery = task.state == TaskState.RECOVERING
+    # Atomic claim to prevent two concurrent runners from claiming the same task
+    claim_res = await db.execute(
+        update(Task)
+        .where(Task.id == task.id, Task.state.in_([TaskState.READY, TaskState.RECOVERING]))
+        .values(
+            state=TaskState.RUNNING,
+            lease_expires_at=_utcnow() + timedelta(seconds=30),
+            runner_id=runner.id if runner else None,
+        )
+    )
+    if claim_res.rowcount != 1:
+        await db.rollback()
+        return {"task": None}
+
     repo = (await db.execute(select(Repository).where(Repository.id == task.repository_id))).scalar_one()
     plan = (await db.execute(select(TaskPlan).where(TaskPlan.task_id == task.id))).scalar_one_or_none()
     steps = (
@@ -927,10 +941,7 @@ async def runner_next_task(runner_name: str = Query(...), db: AsyncSession = Dep
         await db.execute(select(Approval).where(Approval.task_id == task.id))
     ).scalars().all()
 
-    task.state = TaskState.RUNNING
-    task.lease_expires_at = _utcnow() + timedelta(seconds=30)
     if runner:
-        task.runner_id = runner.id
         runner.status = "busy"
     await record_event(
         db,

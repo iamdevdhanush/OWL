@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "apps" / "runner"))
 
 from app.core.security import redact_secrets  # noqa: E402
+from app.db.models import Base  # noqa: E402
 from app.db.session import engine, init_db  # noqa: E402
 from app.main import app  # noqa: E402
 from git_ops import collect_git_changes, prepare_task_branch  # noqa: E402
@@ -21,6 +22,8 @@ from sandbox import SandboxUnavailableError, run_sandboxed_command, safe_resolve
 async def setup_db():
     await init_db()
     yield
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
     await engine.dispose()
     db_file = Path("test_owl.db")
     if db_file.exists():

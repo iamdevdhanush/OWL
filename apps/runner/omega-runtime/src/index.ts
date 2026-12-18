@@ -105,16 +105,50 @@ export async function runOwlOmegaWorkflow(payload: OmegaTaskPayload): Promise<{
 
   const store = new FileWorkflowRunStore(storePath);
   const capturedCheckpoints: any[] = [];
+  let existingRecord: any;
+  try {
+    existingRecord = await store.get(runId);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new Error(`Corrupted or unreadable checkpoint store at ${storePath}: ${msg}`);
+  }
+  const priorCheckpoints: any[] = existingRecord?.run?.checkpoints || [];
+  let saveQueue: Promise<void> = Promise.resolve();
+  let wfRef: any = null;
+  let runInputRef: any = null;
+
+  const persistSnapshot = (status: string, extraRunFields: Record<string, unknown> = {}): Promise<void> => {
+    saveQueue = saveQueue.then(async () => {
+      if (!wfRef || !runInputRef) return;
+      await store.save({
+        workflow: wfRef,
+        input: runInputRef,
+        run: {
+          id: runId,
+          workflowId: wfRef.id,
+          traceId: `trace_${runId}`,
+          status: status as any,
+          startedAt: new Date().toISOString(),
+          steps: [],
+          supersteps: capturedCheckpoints.length,
+          ...extraRunFields,
+          checkpoints: [...priorCheckpoints, ...capturedCheckpoints],
+        } as any,
+      });
+    });
+    return saveQueue;
+  };
 
   const runner = new AgentWorkflowRunner({
     durability: "sync",
     onCheckpoint: async (cp) => {
       capturedCheckpoints.push(cp);
+      await persistSnapshot("running");
       emit({
         type: "omega_checkpoint",
         workflow_id: `owl-${payload.task_id}`,
         superstep: (cp as any)?.superstep ?? capturedCheckpoints.length,
-        completed_steps: capturedCheckpoints.length,
+        completed_steps: priorCheckpoints.length + capturedCheckpoints.length,
       });
     },
     onEvent: async (ev) => {
@@ -249,17 +283,17 @@ export async function runOwlOmegaWorkflow(payload: OmegaTaskPayload): Promise<{
       permissionLevel: payload.permission_level,
     },
   };
+  wfRef = wf.workflow;
+  runInputRef = runInput;
 
   let runResult: any;
-  const existingRecord = await store.get(runId);
-
-  const lastCp = existingRecord?.run?.checkpoints?.at(-1);
+  const lastCp = priorCheckpoints.at(-1);
 
   if (payload.resume && lastCp) {
     emit({
       type: "omega_resuming",
       run_id: runId,
-      restored_checkpoints: existingRecord!.run!.checkpoints!.length,
+      restored_checkpoints: priorCheckpoints.length,
     });
     const resumeInput = {
       ...runInput,
@@ -274,18 +308,7 @@ export async function runOwlOmegaWorkflow(payload: OmegaTaskPayload): Promise<{
     runResult = await runner.run(wf.workflow, runInput);
   }
 
-  await store.save({
-    workflow: wf.workflow,
-    input: runInput,
-    run: {
-      ...runResult,
-      id: runId,
-      checkpoints: [
-        ...(existingRecord?.run?.checkpoints || []),
-        ...capturedCheckpoints,
-      ],
-    },
-  });
+  await persistSnapshot(runResult.status, runResult);
 
   emit({
     type: "omega_finished",

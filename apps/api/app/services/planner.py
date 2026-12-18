@@ -4,7 +4,7 @@ from app.db.models import PermissionLevel
 
 CAPABILITY_RULES = [
     ("test", ["test", "pytest", "jest", "vitest", "failing", "regression", "unit test"]),
-    ("coding", ["fix", "bug", "refactor", "implement", "update", "patch", "modify", "clean", "performance", "memory", "add", "write", "generate", "create"]),
+    ("coding", ["fix", "bug", "refactor", "implement", "update", "patch", "modify", "clean", "performance", "memory", "add", "write", "generate", "create", "remediate", "sonarqube", "sonarcloud"]),
     ("documentation", ["doc", "readme", "documentation", "comment", "guide"]),
     ("security", ["security", "vulnerability", "cve", "secret", "auth", "permission", "xss", "sql"]),
     ("auditor", ["review", "audit", "quality", "sonarqube", "duplicate", "architecture", "analyze", "fix", "test"]),
