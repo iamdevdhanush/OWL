@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: owl
+      POSTGRES_PASSWORD: owl
+      POSTGRES_DB: owl
+    ports:
+      - "5432:5432"
+    volumes:
+      - owl_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U owl"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  sonarqube:
+    image: sonarqube:community
+    ports:
+      - "9000:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - owl_sonarqube_data:/opt/sonarqube/data
+      - owl_sonarqube_logs:/opt/sonarqube/logs
+
+volumes:
+  owl_pgdata:
+  owl_sonarqube_data:
+  owl_sonarqube_logs:
+

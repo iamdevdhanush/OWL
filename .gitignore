@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+dist/
+out/
+
+# Env & Local State
+.env
+.env.local
+*.db
+*.sqlite
+*.sqlite3
+.owl_workspaces/
+.scannerwork/
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
