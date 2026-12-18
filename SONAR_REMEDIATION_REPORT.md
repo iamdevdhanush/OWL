@@ -60,3 +60,4 @@
 ## 3. SonarQube Cloud Status
 - **Current Public Quality Gate (`iamdevdhanush_OWL` on `sonarcloud.io`):** `OK`
 - **Fresh SonarQube Cloud Push:** **BLOCKED** (`SONARCLOUD_TOKEN` / `SONAR_TOKEN` for `sonarcloud.io` is not configured in this environment, so a new remote SonarCloud analysis could not be triggered from here; pushing branch `fix/sonarqube-cloud-remediation` to GitHub will trigger SonarCloud CI analysis).
+
