@@ -1,13 +1,11 @@
 """Six-hour unattended OWL endurance test harness.
 
-Submits real OWL tasks continuously for 6 hours (21,600 seconds), monitors runner
-liveness, deliberately restarts the runner once mid-session to verify recovery,
-and logs every task outcome and resource snapshot to reports/six_hour_endurance.jsonl.
+Submits real OWL tasks continuously for 6 hours (21,600 seconds), checks runner
+health before each iteration, detects stalled tasks, logs failures/retries and
+real timestamps to reports/six_hour_endurance.jsonl.
 """
 import json
 import os
-import subprocess
-import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -32,7 +30,14 @@ def main() -> int:
     password = os.getenv("OWL_ENDURANCE_PASSWORD", "endurance-pass-123")
     repo_path = os.getenv("OWL_ENDURANCE_REPO", str(Path(__file__).resolve().parents[1] / "packages" / "sample-repo"))
 
-    # Register or sign in
+    # Wait for API readiness
+    for _ in range(30):
+        try:
+            if httpx.get(f"{API_URL}/health", timeout=2.0).status_code == 200:
+                break
+        except Exception:
+            time.sleep(1.0)
+
     reg = httpx.post(f"{API_URL}/auth/register", json={"email": email, "name": "Endurance", "password": password})
     if reg.status_code == 201:
         token = reg.json()["access_token"]
@@ -47,58 +52,86 @@ def main() -> int:
     ).json()
 
     start_ts = time.monotonic()
-    runner_restarted = False
     iteration = 0
-    log_entry({"event": "endurance_started", "duration_seconds": DURATION_SECONDS, "repo_id": repo["id"]})
+    failures = 0
+    log_entry({"event": "endurance_started", "duration_seconds": DURATION_SECONDS, "repo_id": repo["id"], "pid": os.getpid()})
 
     while (time.monotonic() - start_ts) < DURATION_SECONDS:
         iteration += 1
-        task = httpx.post(
-            f"{API_URL}/tasks",
-            headers=headers,
-            json={
-                "repository_id": repo["id"],
-                "prompt": f"Endurance iteration {iteration}: inspect repository and run tests.",
-                "permission_level": "read_only",
-                "require_approval_before_modify": False,
-            },
-        ).json()
-        tid = task["id"]
-        httpx.post(f"{API_URL}/tasks/{tid}/start", headers=headers)
+        try:
+            health = httpx.get(f"{API_URL}/health", timeout=5.0).json()
+            runner_status = health.get("diagnostics", {}).get("runner", "unknown")
+        except Exception as exc:
+            runner_status = f"health_error:{type(exc).__name__}"
 
-        # Wait for terminal state
-        final_state = "UNKNOWN"
-        ver_status = "NOT_RUN"
-        for _ in range(180):
-            detail = httpx.get(f"{API_URL}/tasks/{tid}", headers=headers).json()
-            final_state = detail["state"]
-            ver_status = detail["verification_status"]
-            if final_state in ("COMPLETED", "PARTIALLY_COMPLETED", "FAILED", "CANCELLED"):
-                break
-            time.sleep(2.0)
+        try:
+            task = httpx.post(
+                f"{API_URL}/tasks",
+                headers=headers,
+                json={
+                    "repository_id": repo["id"],
+                    "prompt": f"Endurance iteration {iteration}: inspect repository and run tests.",
+                    "permission_level": "read_only",
+                    "require_approval_before_modify": False,
+                },
+                timeout=15.0,
+            ).json()
+            tid = task["id"]
+            httpx.post(f"{API_URL}/tasks/{tid}/start", headers=headers, timeout=10.0)
 
-        log_entry(
-            {
-                "event": "task_finished",
-                "iteration": iteration,
-                "task_id": tid,
-                "state": final_state,
-                "verification_status": ver_status,
-                "elapsed_seconds": round(time.monotonic() - start_ts, 1),
-            }
-        )
+            final_state = "UNKNOWN"
+            ver_status = "NOT_RUN"
+            stalled = True
+            for _ in range(180):
+                detail = httpx.get(f"{API_URL}/tasks/{tid}", headers=headers, timeout=10.0).json()
+                final_state = detail["state"]
+                ver_status = detail["verification_status"]
+                if final_state in ("COMPLETED", "PARTIALLY_COMPLETED", "FAILED", "CANCELLED"):
+                    stalled = False
+                    break
+                time.sleep(2.0)
 
-        # Optional deliberate runner restart check halfway through
-        if not runner_restarted and (time.monotonic() - start_ts) >= (DURATION_SECONDS / 2):
-            runner_restarted = True
-            log_entry({"event": "mid_run_checkpoint", "iteration": iteration})
+            if stalled or final_state == "FAILED":
+                failures += 1
 
-        time.sleep(10.0)
+            log_entry(
+                {
+                    "event": "task_finished",
+                    "iteration": iteration,
+                    "task_id": tid,
+                    "runner_status": runner_status,
+                    "state": final_state,
+                    "verification_status": ver_status,
+                    "stalled": stalled,
+                    "failures_total": failures,
+                    "elapsed_seconds": round(time.monotonic() - start_ts, 1),
+                }
+            )
+        except Exception as exc:
+            failures += 1
+            log_entry(
+                {
+                    "event": "iteration_error",
+                    "iteration": iteration,
+                    "runner_status": runner_status,
+                    "error": f"{type(exc).__name__}: {exc}",
+                    "failures_total": failures,
+                    "elapsed_seconds": round(time.monotonic() - start_ts, 1),
+                }
+            )
 
-    log_entry({"event": "endurance_completed", "iterations": iteration, "total_seconds": round(time.monotonic() - start_ts, 1)})
+        time.sleep(15.0)
+
+    log_entry(
+        {
+            "event": "endurance_completed",
+            "iterations": iteration,
+            "failures_total": failures,
+            "total_seconds": round(time.monotonic() - start_ts, 1),
+        }
+    )
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
