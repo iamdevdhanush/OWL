@@ -39,16 +39,22 @@ class PermissionLevel(str, enum.Enum):
 class TaskState(str, enum.Enum):
     CREATED = "CREATED"
     UNDERSTANDING = "UNDERSTANDING"
+    INVESTIGATING = "INVESTIGATING"
     PLANNING = "PLANNING"
     WAITING_FOR_APPROVAL = "WAITING_FOR_APPROVAL"
+    AWAITING_APPROVAL = "AWAITING_APPROVAL"
     READY = "READY"
     RUNNING = "RUNNING"
+    EXECUTING = "EXECUTING"
+    TESTING = "TESTING"
     PAUSED = "PAUSED"
     RECOVERING = "RECOVERING"
     VERIFYING = "VERIFYING"
     COMPLETED = "COMPLETED"
     PARTIALLY_COMPLETED = "PARTIALLY_COMPLETED"
     FAILED = "FAILED"
+    BLOCKED = "BLOCKED"
+    INTERRUPTED = "INTERRUPTED"
     CANCELLED = "CANCELLED"
 
 
@@ -192,6 +198,8 @@ class Task(Base):
     understanding_json: Mapped[dict] = mapped_column(JSON, default=dict)
     selected_capabilities: Mapped[list] = mapped_column(JSON, default=list)
     base_commit_sha: Mapped[str] = mapped_column(String(64), default="")
+    current_agent: Mapped[str] = mapped_column(String(60), default="")
+    last_heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     lease_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     result_summary: Mapped[str] = mapped_column(Text, default="")
     error_message: Mapped[str] = mapped_column(Text, default="")

@@ -8,7 +8,7 @@ from typing import Any
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import PlainTextResponse
-from sqlalchemy import desc, select
+from sqlalchemy import desc, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sse_starlette.sse import EventSourceResponse
 
@@ -71,6 +71,14 @@ def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _iso_utc(dt: datetime | None) -> str | None:
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.isoformat()
+
+
 def _serialize_task(task: Task, repo_name: str | None = None) -> dict[str, Any]:
     return {
         "id": task.id,
@@ -81,19 +89,23 @@ def _serialize_task(task: Task, repo_name: str | None = None) -> dict[str, Any]:
         "repository_name": repo_name or (task.repository.name if task.repository else ""),
         "branch": task.branch,
         "working_branch": task.working_branch,
+        "base_commit_sha": task.base_commit_sha,
         "permission_level": task.permission_level.value,
         "execution_mode": task.execution_mode,
         "state": task.state.value,
         "verification_status": task.verification_status.value,
         "risk_level": task.risk_level,
+        "current_agent": task.current_agent,
+        "last_heartbeat_at": _iso_utc(task.last_heartbeat_at),
+        "max_duration_seconds": task.max_duration_seconds,
         "selected_capabilities": task.selected_capabilities,
         "understanding": task.understanding_json,
         "result_summary": task.result_summary,
         "error_message": task.error_message,
         "is_demo": task.is_demo,
-        "started_at": task.started_at.isoformat() if task.started_at else None,
-        "completed_at": task.completed_at.isoformat() if task.completed_at else None,
-        "created_at": task.created_at.isoformat(),
+        "started_at": _iso_utc(task.started_at),
+        "completed_at": _iso_utc(task.completed_at),
+        "created_at": _iso_utc(task.created_at),
     }
 
 
@@ -113,7 +125,7 @@ async def health_check(db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
     sonar_reachable = False
     if settings.sonar_host_url:
         try:
-            async with httpx.AsyncClient(timeout=2.0) as client:
+            async with httpx.AsyncClient(timeout=0.4) as client:
                 resp = await client.get(f"{settings.sonar_host_url.rstrip('/')}/api/system/status")
                 sonar_reachable = resp.status_code == 200
         except Exception:
@@ -571,7 +583,7 @@ async def get_task_events(
             "capability": e.capability,
             "message": e.message,
             "payload": e.payload_json,
-            "created_at": e.created_at.isoformat(),
+            "created_at": _iso_utc(e.created_at),
         }
         for e in events
     ]
@@ -610,7 +622,7 @@ async def stream_task_events(
                                     "capability": e.capability,
                                     "message": e.message,
                                     "payload": e.payload_json,
-                                    "created_at": e.created_at.isoformat(),
+                                    "created_at": _iso_utc(e.created_at),
                                 }
                             ),
                         }
@@ -863,13 +875,23 @@ async def runner_register(payload: RunnerRegister, db: AsyncSession = Depends(ge
     return {"runner_id": runner.id, "status": runner.status}
 
 
+ACTIVE_EXEC_STATES = [
+    TaskState.RUNNING,
+    TaskState.INVESTIGATING,
+    TaskState.PLANNING,
+    TaskState.EXECUTING,
+    TaskState.TESTING,
+    TaskState.VERIFYING,
+]
+
+
 async def reconcile_stale_tasks(db: AsyncSession) -> int:
-    """Transition orphaned RUNNING tasks with expired leases to RECOVERING."""
+    """Transition orphaned active tasks with expired leases to RECOVERING."""
     now = _utcnow()
     stale_tasks = (
         await db.execute(
             select(Task).where(
-                Task.state == TaskState.RUNNING,
+                Task.state.in_(ACTIVE_EXEC_STATES),
                 (Task.lease_expires_at.is_(None)) | (Task.lease_expires_at < now),
             )
         )
@@ -882,7 +904,7 @@ async def reconcile_stale_tasks(db: AsyncSession) -> int:
             db,
             task.id,
             "workflow_recovered",
-            "Detected interrupted RUNNING task with expired lease; transitioned to RECOVERING.",
+            "Detected interrupted job with expired lease; transitioned to RECOVERING.",
             capability="supervisor",
         )
         count += 1
@@ -913,6 +935,20 @@ async def runner_next_task(runner_name: str = Query(...), db: AsyncSession = Dep
         return {"task": None}
 
     is_recovery = task.state == TaskState.RECOVERING
+    # Atomic claim to prevent two concurrent runners from claiming the same task
+    claim_res = await db.execute(
+        update(Task)
+        .where(Task.id == task.id, Task.state.in_([TaskState.READY, TaskState.RECOVERING]))
+        .values(
+            state=TaskState.RUNNING,
+            lease_expires_at=_utcnow() + timedelta(seconds=30),
+            runner_id=runner.id if runner else None,
+        )
+    )
+    if claim_res.rowcount != 1:
+        await db.rollback()
+        return {"task": None}
+
     repo = (await db.execute(select(Repository).where(Repository.id == task.repository_id))).scalar_one()
     plan = (await db.execute(select(TaskPlan).where(TaskPlan.task_id == task.id))).scalar_one_or_none()
     steps = (
@@ -927,10 +963,7 @@ async def runner_next_task(runner_name: str = Query(...), db: AsyncSession = Dep
         await db.execute(select(Approval).where(Approval.task_id == task.id))
     ).scalars().all()
 
-    task.state = TaskState.RUNNING
-    task.lease_expires_at = _utcnow() + timedelta(seconds=30)
     if runner:
-        task.runner_id = runner.id
         runner.status = "busy"
     await record_event(
         db,
@@ -1001,8 +1034,9 @@ async def runner_task_heartbeat(
     task = (await db.execute(select(Task).where(Task.id == task_id))).scalar_one_or_none()
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
-    if task.state == TaskState.RUNNING:
+    if task.state in ACTIVE_EXEC_STATES:
         task.lease_expires_at = now + timedelta(seconds=30)
+    task.last_heartbeat_at = now
     runner = (await db.execute(select(Runner).where(Runner.name == runner_name))).scalar_one_or_none()
     if runner:
         runner.last_heartbeat_at = now
@@ -1094,6 +1128,8 @@ async def runner_ingest_event(
     )
 
     if payload.step_key and payload.step_status:
+        if payload.step_status == StepStatus.RUNNING:
+            task.current_agent = payload.capability
         step = (
             await db.execute(
                 select(WorkflowStep).where(WorkflowStep.task_id == task_id, WorkflowStep.step_key == payload.step_key)
@@ -1111,9 +1147,16 @@ async def runner_ingest_event(
     if payload.verification_status:
         task.verification_status = payload.verification_status
 
+    task.last_heartbeat_at = _utcnow()
     if payload.task_state:
         task.state = payload.task_state
-        if payload.task_state in (TaskState.COMPLETED, TaskState.FAILED, TaskState.PARTIALLY_COMPLETED):
+        if payload.task_state in (
+            TaskState.COMPLETED,
+            TaskState.FAILED,
+            TaskState.PARTIALLY_COMPLETED,
+            TaskState.BLOCKED,
+            TaskState.INTERRUPTED,
+        ):
             task.completed_at = _utcnow()
             task.result_summary = redact_secrets(payload.message)
             await generate_morning_report(db, task)

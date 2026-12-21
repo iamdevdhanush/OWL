@@ -32,6 +32,60 @@ def _parse_report_task(report_path: Path) -> dict[str, str]:
     return data
 
 
+def _redact_token(text: str, token: str) -> str:
+    if token and token in text:
+        return text.replace(token, "[REDACTED]")
+    return text
+
+
+def validate_sonar_token_format(token: str) -> str | None:
+    """Return an error reason if token is empty or contains control/whitespace characters."""
+    if not token:
+        return "SONAR_TOKEN is not configured."
+    for idx, ch in enumerate(token):
+        if ord(ch) < 32 or ord(ch) == 127 or ch.isspace():
+            return f"SONAR_TOKEN contains invalid control/whitespace character at position {idx}."
+    return None
+
+
+def validate_sonarqube_auth(
+    sonar_host_url: str,
+    sonar_token: str,
+    timeout_seconds: float = 10.0,
+    transport: httpx.BaseTransport | None = None,
+) -> tuple[bool, str]:
+    """Validate local SonarQube token via GET /api/authentication/validate (fail closed)."""
+    if not sonar_host_url:
+        return False, "SONAR_HOST_URL is not configured."
+    token_err = validate_sonar_token_format(sonar_token)
+    if token_err:
+        return False, token_err
+
+    base = sonar_host_url.rstrip("/")
+    headers = {"Authorization": f"Bearer {sonar_token}"}
+    try:
+        with httpx.Client(timeout=timeout_seconds, headers=headers, transport=transport) as client:
+            resp = client.get(f"{base}/api/authentication/validate")
+    except httpx.RequestError as exc:
+        return False, _redact_token(f"SonarQube server unreachable: {type(exc).__name__}", sonar_token)
+
+    if resp.status_code in (401, 403):
+        return False, f"SonarQube authentication rejected (HTTP {resp.status_code})."
+    if resp.status_code >= 500:
+        return False, f"SonarQube server unavailable (HTTP {resp.status_code})."
+    if resp.status_code != 200:
+        return False, f"SonarQube validation returned unexpected HTTP {resp.status_code}."
+
+    try:
+        valid = bool(resp.json().get("valid", False))
+    except ValueError:
+        return False, "SonarQube validation returned non-JSON response."
+
+    if not valid:
+        return False, "SonarQube rejected token (valid=false)."
+    return True, "Authenticated."
+
+
 def run_sonarqube_analysis(
     repo_path: Path,
     project_key: str,
@@ -56,11 +110,21 @@ def run_sonarqube_analysis(
             message="SONAR_HOST_URL or SONAR_TOKEN is not configured.",
         )
 
+    auth_ok, auth_msg = validate_sonarqube_auth(sonar_host_url, sonar_token)
+    if not auth_ok:
+        return SonarResult(
+            status="Scan unavailable",
+            project_key=project_key,
+            message=auth_msg,
+        )
+
+    exclusions = "-Dsonar.exclusions=**/node_modules/**,**/dist/**,**/.next/**,**/__pycache__/**,**/.venv/**,**/.git/**"
     if scanner_bin:
         cmd = [
             scanner_bin,
             f"-Dsonar.projectKey={project_key}",
             "-Dsonar.sources=.",
+            exclusions,
             f"-Dsonar.host.url={sonar_host_url.rstrip('/')}",
             f"-Dsonar.token={sonar_token}",
         ]
@@ -76,6 +140,7 @@ def run_sonarqube_analysis(
             "sonarsource/sonar-scanner-cli",
             f"-Dsonar.projectKey={project_key}",
             "-Dsonar.sources=.",
+            exclusions,
             "-Dsonar.working.directory=/usr/src/.scannerwork",
             f"-Dsonar.host.url={container_host}",
             f"-Dsonar.token={sonar_token}",
@@ -92,7 +157,7 @@ def run_sonarqube_analysis(
         return SonarResult(
             status="Scan incomplete",
             project_key=project_key,
-            message=f"sonar-scanner exited with {proc.returncode}: {proc.stderr[-500:]}",
+            message=_redact_token(f"sonar-scanner exited with {proc.returncode}: {proc.stderr[-500:]}", sonar_token),
         )
 
     headers = {"Authorization": f"Bearer {sonar_token}"}

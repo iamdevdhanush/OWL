@@ -122,6 +122,17 @@ def _heartbeat_loop(task_id: str, stop_event: threading.Event) -> None:
                 pass
 
 
+CAPABILITY_STAGE_MAP = {
+    "investigator": "INVESTIGATING",
+    "planner": "PLANNING",
+    "coding": "EXECUTING",
+    "documentation": "EXECUTING",
+    "security": "EXECUTING",
+    "testing": "TESTING",
+    "auditor": "VERIFYING",
+}
+
+
 def run_task(client: httpx.Client, task: dict[str, Any]) -> None:
     task_id = task["id"]
     repo_path = Path(task["repository"]["local_path"]).resolve()
@@ -216,6 +227,10 @@ def run_task(client: httpx.Client, task: dict[str, Any]) -> None:
         assert proc.stdout is not None
         blocked = False
         tests_failed = False
+        tests_passed = False
+        coding_failed = False
+        sonar_passed = False
+        sonar_failed = False
         omega_status = "failed"
         waiting_step_key = ""
 
@@ -229,9 +244,26 @@ def run_task(client: httpx.Client, task: dict[str, Any]) -> None:
             if ev_type == "omega_initialized":
                 post_event(client, task_id, "omega_initialized", f"Omega AgentWorkflowRunner started ({ev.get('node_count')} nodes).")
             elif ev_type == "step_started":
-                post_event(client, task_id, "step_started", f"Running {ev['capability']}...", capability=ev["capability"], step_key=ev["step_key"], step_status="RUNNING")
+                stage_state = CAPABILITY_STAGE_MAP.get(ev["capability"], "RUNNING")
+                post_event(
+                    client,
+                    task_id,
+                    "step_started",
+                    f"Running {ev['capability']}...",
+                    capability=ev["capability"],
+                    step_key=ev["step_key"],
+                    step_status="RUNNING",
+                    task_state=stage_state,
+                )
             elif ev_type == "step_completed":
                 res = ev.get("result", {})
+                if ev["capability"] == "testing" and not res.get("skipped"):
+                    tests_passed = True
+                if ev["capability"] == "auditor":
+                    if res.get("sonar_status") == "Scan completed and passed":
+                        sonar_passed = True
+                    else:
+                        sonar_failed = True
                 post_event(client, task_id, "step_completed", res.get("message", "Completed"), capability=ev["capability"], step_key=ev["step_key"], step_status="COMPLETED", step_output=res)
             elif ev_type == "step_failed":
                 res = ev.get("result", {})
@@ -239,6 +271,8 @@ def run_task(client: httpx.Client, task: dict[str, Any]) -> None:
                     blocked = True
                 if ev["capability"] == "testing":
                     tests_failed = True
+                if ev["capability"] in ("coding", "documentation", "investigator"):
+                    coding_failed = True
                 post_event(client, task_id, "step_failed", res.get("message", "Step failed"), capability=ev["capability"], step_key=ev["step_key"], step_status="FAILED", step_output=res)
             elif ev_type == "omega_checkpoint":
                 post_checkpoint(
@@ -259,7 +293,20 @@ def run_task(client: httpx.Client, task: dict[str, Any]) -> None:
                 post_event(client, task_id, "task_failed", ev.get("error", "Omega runtime error"), task_state="FAILED", verification_status="BLOCKED")
                 return
 
-        proc.wait(timeout=30)
+        max_dur = max(30, int(task.get("max_duration_seconds") or 21600))
+        try:
+            proc.wait(timeout=max_dur)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            post_event(
+                client,
+                task_id,
+                "task_interrupted",
+                f"Overnight job exceeded max_duration_seconds={max_dur}s and was stopped safely.",
+                task_state="INTERRUPTED",
+                verification_status="NOT_RUN",
+            )
+            return
 
         if omega_status == "waiting":
             client.post(
@@ -273,11 +320,15 @@ def run_task(client: httpx.Client, task: dict[str, Any]) -> None:
             return
 
         if blocked:
-            post_event(client, task_id, "task_blocked", "Execution blocked by missing mandatory sandbox or tool dependency.", task_state="PARTIALLY_COMPLETED", verification_status="BLOCKED")
-        elif tests_failed:
-            post_event(client, task_id, "task_completed", "Workflow completed with failing tests.", task_state="PARTIALLY_COMPLETED", verification_status="FAILED")
+            post_event(client, task_id, "task_blocked", "Execution blocked by missing mandatory sandbox or tool dependency.", task_state="BLOCKED", verification_status="BLOCKED")
+        elif coding_failed:
+            post_event(client, task_id, "task_failed", "Execution failed during investigation or implementation.", task_state="FAILED", verification_status="FAILED")
+        elif tests_failed or sonar_failed:
+            post_event(client, task_id, "task_completed", "Workflow completed with verification failures.", task_state="PARTIALLY_COMPLETED", verification_status="FAILED")
         elif omega_status == "succeeded":
-            post_event(client, task_id, "task_completed", "Omega workflow completed and verified.", task_state="COMPLETED", verification_status="VERIFIED")
+            ver_status = "VERIFIED" if (sonar_passed or tests_passed) else "NOT_RUN"
+            msg = "Omega workflow completed and verified." if ver_status == "VERIFIED" else "Omega workflow completed (no automated tests or SonarQube scan executed)."
+            post_event(client, task_id, "task_completed", msg, task_state="COMPLETED", verification_status=ver_status)
         else:
             post_event(client, task_id, "task_failed", f"Omega workflow ended with status: {omega_status}", task_state="FAILED", verification_status="FAILED")
     finally:

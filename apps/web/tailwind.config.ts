@@ -1,22 +1,37 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+      },
       colors: {
         owl: {
-          bg: "#F7F7F5",
-          surface: "#FFFFFF",
-          secondary: "#F1F1ED",
-          text: "#20211F",
-          muted: "#777873",
-          border: "#E8E8E3",
-          accent: "#C66A45",
-          success: "#347A57",
-          warning: "#B27A32",
-          error: "#B94A48",
-          info: "#65758A",
+          obsidian: "#171416",
+          burgundy: "#542638",
+          wine: "#793D53",
+          porcelain: "#F4F0EB",
+          ivory: "#FBF8F4",
+          rose: "#B98B99",
+          graphite: "#292326",
+          ash: "#898087",
+          border: "var(--owl-border)",
+          bg: "var(--owl-bg)",
+          surface: "var(--owl-surface)",
+          elevated: "var(--owl-elevated)",
+          text: "var(--owl-text)",
+          muted: "var(--owl-muted)",
+          primary: "var(--owl-primary)",
+          primaryHover: "var(--owl-primary-hover)",
+          highlight: "var(--owl-highlight)",
+          success: "#648675",
+          warning: "#B58A62",
+          error: "#B76C70",
+          info: "#8C8199",
         },
       },
     },
@@ -25,4 +40,3 @@ const config: Config = {
 };
 
 export default config;
-

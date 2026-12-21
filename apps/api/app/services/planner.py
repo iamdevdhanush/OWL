@@ -4,7 +4,7 @@ from app.db.models import PermissionLevel
 
 CAPABILITY_RULES = [
     ("test", ["test", "pytest", "jest", "vitest", "failing", "regression", "unit test"]),
-    ("coding", ["fix", "bug", "refactor", "implement", "update", "patch", "modify", "clean", "performance", "memory", "add", "write", "generate", "create"]),
+    ("coding", ["fix", "bug", "refactor", "implement", "update", "patch", "modify", "clean", "performance", "memory", "add", "write", "generate", "create", "remediate", "sonarqube", "sonarcloud"]),
     ("documentation", ["doc", "readme", "documentation", "comment", "guide"]),
     ("security", ["security", "vulnerability", "cve", "secret", "auth", "permission", "xss", "sql"]),
     ("auditor", ["review", "audit", "quality", "sonarqube", "duplicate", "architecture", "analyze", "fix", "test"]),
@@ -27,10 +27,17 @@ def analyze_request(
     lowered = prompt.strip().lower()
     is_ambiguous = lowered in AMBIGUOUS_PHRASES or len(lowered.split()) < 3
 
-    capabilities: list[str] = ["planner", "investigator"]
+    capabilities: list[str] = ["investigator", "planner"]
     for cap, keywords in CAPABILITY_RULES:
         if any(kw in lowered for kw in keywords) and cap not in capabilities:
             capabilities.append(cap)
+
+    is_pure_doc = (
+        "documentation" in capabilities
+        and not any(kw in lowered for kw in ("fix", "bug", "refactor", "patch", "pytest", "unit test", "failing", "sonarqube", "sonarcloud", "security", "vulnerability"))
+    )
+    if is_pure_doc and "coding" in capabilities:
+        capabilities.remove("coding")
 
     if "coding" in capabilities and "testing" not in capabilities:
         capabilities.append("testing")
@@ -73,8 +80,8 @@ def analyze_request(
     )
 
     steps = [
-        {"key": "understand", "title": "Understand request & inspect constraints", "capability": "planner"},
         {"key": "investigate", "title": f"Inspect {repo_name} codebase and gather evidence", "capability": "investigator"},
+        {"key": "understand", "title": "Understand request & build execution plan", "capability": "planner"},
     ]
 
     if "security" in normalized_caps:
