@@ -21,6 +21,9 @@ out/
 *.sqlite3
 .owl_workspaces/
 .scannerwork/
+apps/runner/omega-runtime/.omega_runs/
+runs/preflight/
+debug.log
 
 # IDE & OS
 .DS_Store
