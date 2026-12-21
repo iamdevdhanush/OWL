@@ -343,7 +343,7 @@ export default function OwlApp() {
           <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
             <div className="md:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-3.5 px-3.5 py-2.5 bg-[#111111] text-[#FBFBF8] border-[1.5px] border-[#111111]">
-                <OwlMark className="w-8 h-8 text-[#FBFBF8]" />
+                <OwlMark inverted className="w-8 h-8 text-[#FBFBF8]" />
                 <div>
                   <div className="font-mono text-[16px] font-black tracking-[0.2em] leading-none">OWL</div>
                   <div className="font-mono text-[9px] text-[#A3A39E] tracking-[0.18em] mt-1">OVERNIGHT ENGINEERING</div>
@@ -506,79 +506,30 @@ export default function OwlApp() {
         </div>
       )}
 
-      {/* TOP TELEMETRY TICKER */}
-      <div className="bg-[#111111] text-[#D4D4CE] px-6 py-1.5 font-mono text-[11px] tracking-wider uppercase flex items-center justify-between border-b border-[#111111]">
-        <div className="flex items-center gap-5 overflow-x-auto whitespace-nowrap">
-          <span
-            title={`Runner: ${health?.diagnostics?.runner || "offline"}`}
-            className={`inline-flex items-center gap-1.5 ${health?.diagnostics?.runner === "online" ? "text-[#4ADE80]" : "text-[#F87171]"}`}
-          >
-            <ServiceIcon service="runner" className="w-3.5 h-3.5" />
-            <span>RUNNER: {(health?.diagnostics?.runner || "offline").toUpperCase()}</span>
-          </span>
-          <span
-            title={`Omega: ${health?.diagnostics?.omega_runtime || "unknown"}`}
-            className="inline-flex items-center gap-1.5"
-          >
-            <ServiceIcon
-              service="omega"
-              className={`w-3.5 h-3.5 ${health?.diagnostics?.omega_runtime === "available" ? "text-[#4ADE80]" : "text-[#F23D00]"}`}
-            />
-            <span>OMEGA: {(health?.diagnostics?.omega_runtime || "unknown").toUpperCase()}</span>
-          </span>
-          <span
-            title={`Tirion: ${health?.diagnostics?.tirion_cli || "unknown"}`}
-            className="inline-flex items-center gap-1.5"
-          >
-            <ServiceIcon
-              service="tirion"
-              className={`w-3.5 h-3.5 ${health?.diagnostics?.tirion_cli === "available" ? "text-[#4ADE80]" : "text-[#F23D00]"}`}
-            />
-            <span>TIRION: {(health?.diagnostics?.tirion_cli || "unknown").toUpperCase()}</span>
-          </span>
-          <span
-            title={`SonarQube: ${health?.diagnostics?.sonarqube_server || "unknown"}`}
-            className="inline-flex items-center gap-1.5"
-          >
-            <ServiceIcon
-              service="sonarqube"
-              className={`w-3.5 h-3.5 ${health?.diagnostics?.sonarqube_server === "reachable" ? "text-[#4ADE80]" : "text-[#F23D00]"}`}
-            />
-            <span>SONARQUBE: {(health?.diagnostics?.sonarqube_server || "unknown").toUpperCase()}</span>
-          </span>
-        </div>
-        <div className="hidden md:flex items-center gap-4 text-[10px]">
-          <span className="text-[#A3A39E]">{user?.email}</span>
-          <button onClick={handleLogout} className="text-white hover:text-[#F23D00] font-bold">
-            [ SIGN OUT ]
-          </button>
-        </div>
-      </div>
-
-      {/* MAIN TACTICAL HEADER */}
-      <header className="bg-[#FBFBF8] border-b-[1.5px] border-[#111111] px-6 py-3 sticky top-0 z-20">
+      {/* MAIN HEADER */}
+      <header className="bg-[#FBFBF8] border-b-[1.5px] border-[#111111] px-6 sticky top-0 z-20">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <button onClick={() => setScreen("overview")} className="flex items-center gap-3 text-left group">
-            <div className="w-10 h-10 bg-[#111111] text-[#FBFBF8] flex items-center justify-center border-[1.5px] border-[#111111] transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5">
-              <OwlMark className="w-6 h-6 text-[#FBFBF8]" />
-            </div>
-            <div>
-              <div className="font-mono font-black text-[16px] tracking-[0.18em] leading-none text-[#111111]">OWL</div>
-              <div className="font-mono text-[9px] text-[#5E5E58] tracking-[0.16em] mt-1">OVERNIGHT ENGINEERING</div>
-            </div>
+          <button
+            onClick={() => setScreen("overview")}
+            className="flex items-center gap-2.5 py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F23D00]"
+          >
+            <OwlMark className="w-7 h-7 text-[#111111] shrink-0" />
+            <span className="font-mono font-black text-[17px] tracking-[0.2em] leading-none text-[#111111]">
+              OWL
+            </span>
           </button>
 
-          <nav className="flex flex-wrap items-center gap-1.5">
+          <nav className="flex flex-wrap items-center gap-5">
             {NAV_ITEMS.map((item) => {
               const active = screen === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setScreen(item.id)}
-                  className={`px-3 py-1.5 border-[1.5px] border-[#111111] font-mono text-[11px] font-bold tracking-wider transition-all flex items-center gap-1.5 ${
+                  className={`py-3.5 border-b-[2px] font-mono text-[11px] font-bold tracking-wider transition-colors flex items-center gap-1.5 ${
                     active
-                      ? "bg-[#111111] text-white shadow-[2px_2px_0px_#F23D00]"
-                      : "bg-[#FBFBF8] text-[#111111] hover:bg-[#EAE8E1]"
+                      ? "border-[#F23D00] text-[#111111]"
+                      : "border-transparent text-[#5E5E58] hover:text-[#111111]"
                   }`}
                 >
                   {item.label}
@@ -591,6 +542,21 @@ export default function OwlApp() {
               );
             })}
           </nav>
+
+          <div className="hidden lg:flex items-center gap-3 font-mono text-[10px] py-2">
+            <span
+              title={`Runner: ${health?.diagnostics?.runner || "offline"}`}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 border border-[#111111] bg-[#F2F1EC] font-bold uppercase ${
+                health?.diagnostics?.runner === "online" ? "text-[#15803D]" : "text-[#DC2626]"
+              }`}
+            >
+              <ServiceIcon service="runner" className="w-3 h-3" />
+              {(health?.diagnostics?.runner || "offline").toUpperCase()}
+            </span>
+            <button onClick={handleLogout} className="text-[#5E5E58] hover:text-[#F23D00] font-bold uppercase">
+              SIGN OUT
+            </button>
+          </div>
         </div>
       </header>
 
@@ -620,23 +586,29 @@ export default function OwlApp() {
           return (
           <div className="space-y-6">
             {/* MAIN DASHBOARD HEADER */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div className="space-y-1.5">
-                <div className="font-mono text-[10px] font-bold tracking-widest uppercase text-[#5E5E58]">
-                  OWL / OVERNIGHT ENGINEERING
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 font-mono text-[10px] font-bold tracking-widest uppercase">
+                  <span className={activeJobs.length > 0 ? "text-[#F23D00]" : "text-[#15803D]"}>
+                    ● {activeJobs.length > 0 ? `${activeJobs.length} JOB ACTIVE` : "READY FOR OVERNIGHT RUN"}
+                  </span>
+                  <span className="text-[#D5D3CB]">|</span>
+                  <span className="text-[#5E5E58]">{repos.length} REPO{repos.length === 1 ? "" : "S"} CONNECTED</span>
                 </div>
-                <h1 className="text-[28px] md:text-[36px] leading-[1.05] font-black tracking-tight text-[#111111]">
-                  What should OWL work on tonight?
+                <h1 className="text-[32px] md:text-[40px] leading-[1.02] font-black tracking-tight text-[#111111]">
+                  What should OWL work on <span className="text-[#F23D00]">tonight?</span>
                 </h1>
-                <p className="text-[14px] text-[#5E5E58]">
-                  Assign an engineering task. OWL will investigate, execute and report back with evidence.
+                <p className="text-[14px] text-[#5E5E58] max-w-2xl">
+                  Assign an engineering task. OWL investigates, executes on an isolated branch, verifies, and delivers a morning report.
                 </p>
               </div>
-              <div className="flex items-center gap-2 font-mono text-[11px] shrink-0">
-                <span className="px-2.5 py-1 bg-[#FBFBF8] border border-[#111111] font-bold uppercase">
-                  {repos.length} REPO{repos.length === 1 ? "" : "S"} CONNECTED
-                </span>
-              </div>
+              <button
+                type="button"
+                onClick={() => setScreen("repositories")}
+                className="tactical-btn px-3.5 py-2 bg-[#FBFBF8] font-mono text-[11px] font-bold uppercase shrink-0 self-start md:self-auto"
+              >
+                + MANAGE REPOS ({repos.length})
+              </button>
             </div>
 
             {/* CREATE OVERNIGHT JOB */}

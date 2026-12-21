@@ -2,7 +2,14 @@
 
 import React from "react";
 
-export function OwlMark({ className = "w-7 h-7" }: { className?: string }) {
+export function OwlMark({
+  className = "w-7 h-7",
+  inverted = false,
+}: {
+  className?: string;
+  inverted?: boolean;
+}) {
+  const cutout = inverted ? "#111111" : "#FBFBF8";
   return (
     <svg
       viewBox="0 0 32 32"
@@ -17,13 +24,13 @@ export function OwlMark({ className = "w-7 h-7" }: { className?: string }) {
         fill="currentColor"
       />
       {/* Large round owl eyes */}
-      <circle cx="10.8" cy="14.5" r="4.4" fill="#111111" />
-      <circle cx="21.2" cy="14.5" r="4.4" fill="#111111" />
+      <circle cx="10.8" cy="14.5" r="4.4" fill={cutout} />
+      <circle cx="21.2" cy="14.5" r="4.4" fill={cutout} />
       {/* Signal Orange optical pupils */}
       <circle cx="10.8" cy="14.5" r="2.0" fill="#F23D00" />
       <circle cx="21.2" cy="14.5" r="2.0" fill="#F23D00" />
       {/* Central owl beak */}
-      <path d="M16 17L18 20L16 22.6L14 20L16 17Z" fill="#111111" />
+      <path d="M16 17L18 20L16 22.6L14 20L16 17Z" fill={cutout} />
     </svg>
   );
 }
