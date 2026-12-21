@@ -15,6 +15,7 @@ import {
   MorningReportView,
   NAV_ITEMS,
   OwlMark,
+  OwlWordmark,
   ScreenId,
   ServiceIcon,
   StatusBadge,
@@ -305,7 +306,14 @@ export default function OwlApp() {
       setScreen("live");
       refreshAll().catch(() => {});
     } catch (err: any) {
-      setStatusMessage(err.message);
+      const msg = String(err?.message || "");
+      if (action === "start" && msg.includes("Cannot start task from state")) {
+        setStatusMessage("");
+        await openTask(selectedTask.id, "live");
+        refreshAll().catch(() => {});
+      } else {
+        setStatusMessage(msg);
+      }
     } finally {
       setBusyAction(false);
     }
@@ -375,8 +383,8 @@ export default function OwlApp() {
         <header className="border-b border-owl-border bg-owl-surface/80 backdrop-blur-sm px-6 py-3.5">
           <div className="max-w-5xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <OwlMark className="w-7 h-7 text-owl-text" />
-              <span className="font-mono font-bold text-[15px] tracking-[0.2em]">OWL</span>
+              <OwlMark className="w-6 h-6 text-owl-text" />
+              <OwlWordmark className="h-[22px] w-auto text-owl-text" />
             </div>
             <div className="flex items-center gap-3">
               <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] text-owl-muted">
@@ -561,10 +569,8 @@ export default function OwlApp() {
             onClick={() => setScreen("overview")}
             className="flex items-center gap-2.5 py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#793D53] rounded"
           >
-            <OwlMark className="w-7 h-7 text-owl-text shrink-0" />
-            <span className="font-mono font-bold text-[16px] tracking-[0.2em] leading-none text-owl-text">
-              OWL
-            </span>
+            <OwlMark className="w-6 h-6 text-owl-text shrink-0" />
+            <OwlWordmark className="h-[22px] w-auto text-owl-text" />
           </button>
 
           <nav className="flex flex-wrap items-center gap-5">

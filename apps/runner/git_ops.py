@@ -54,12 +54,15 @@ def collect_git_changes(repo_path: Path, max_files: int = 50) -> list[dict[str, 
     if status.returncode != 0:
         return []
 
+    ignored_prefixes = (".scannerwork/", "__pycache__/", ".pytest_cache/", "node_modules/", ".next/")
     changes: list[dict[str, str]] = []
     for line in status.stdout.splitlines():
         if not line.strip():
             continue
         code = line[:2].strip()
         file_path = line[3:].strip()
+        if file_path.startswith(ignored_prefixes) or "/__pycache__/" in file_path:
+            continue
         if code in ("??", "A"):
             change_type = "added"
         elif "D" in code:

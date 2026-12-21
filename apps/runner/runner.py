@@ -271,6 +271,8 @@ def run_task(client: httpx.Client, task: dict[str, Any]) -> None:
                     blocked = True
                 if ev["capability"] == "testing":
                     tests_failed = True
+                if ev["capability"] == "auditor":
+                    sonar_failed = True
                 if ev["capability"] in ("coding", "documentation", "investigator"):
                     coding_failed = True
                 post_event(client, task_id, "step_failed", res.get("message", "Step failed"), capability=ev["capability"], step_key=ev["step_key"], step_status="FAILED", step_output=res)

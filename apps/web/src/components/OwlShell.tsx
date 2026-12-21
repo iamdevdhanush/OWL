@@ -32,6 +32,33 @@ export function OwlMark({
   );
 }
 
+export function OwlWordmark({ className = "h-5 w-auto" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 80 34"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-label="owl"
+    >
+      <circle cx="14" cy="20" r="8" stroke="currentColor" strokeWidth="5.4" />
+      <path
+        d="M29.5 13L32.2 24.2C33.2 28.6 38.8 28.6 40 24.2L42.5 16.5L45 24.2C46.2 28.6 51.8 28.6 52.8 24.2L55.5 13"
+        stroke="currentColor"
+        strokeWidth="5.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M64.5 6.5V23.8C64.5 27.1 66.8 28.2 70 28.2"
+        stroke="currentColor"
+        strokeWidth="5.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function ServiceIcon({
   service,
   className = "w-3.5 h-3.5",
