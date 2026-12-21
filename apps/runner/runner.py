@@ -122,6 +122,17 @@ def _heartbeat_loop(task_id: str, stop_event: threading.Event) -> None:
                 pass
 
 
+CAPABILITY_STAGE_MAP = {
+    "investigator": "INVESTIGATING",
+    "planner": "PLANNING",
+    "coding": "EXECUTING",
+    "documentation": "EXECUTING",
+    "security": "EXECUTING",
+    "testing": "TESTING",
+    "auditor": "VERIFYING",
+}
+
+
 def run_task(client: httpx.Client, task: dict[str, Any]) -> None:
     task_id = task["id"]
     repo_path = Path(task["repository"]["local_path"]).resolve()
@@ -229,7 +240,17 @@ def run_task(client: httpx.Client, task: dict[str, Any]) -> None:
             if ev_type == "omega_initialized":
                 post_event(client, task_id, "omega_initialized", f"Omega AgentWorkflowRunner started ({ev.get('node_count')} nodes).")
             elif ev_type == "step_started":
-                post_event(client, task_id, "step_started", f"Running {ev['capability']}...", capability=ev["capability"], step_key=ev["step_key"], step_status="RUNNING")
+                stage_state = CAPABILITY_STAGE_MAP.get(ev["capability"], "RUNNING")
+                post_event(
+                    client,
+                    task_id,
+                    "step_started",
+                    f"Running {ev['capability']}...",
+                    capability=ev["capability"],
+                    step_key=ev["step_key"],
+                    step_status="RUNNING",
+                    task_state=stage_state,
+                )
             elif ev_type == "step_completed":
                 res = ev.get("result", {})
                 post_event(client, task_id, "step_completed", res.get("message", "Completed"), capability=ev["capability"], step_key=ev["step_key"], step_status="COMPLETED", step_output=res)
@@ -259,7 +280,20 @@ def run_task(client: httpx.Client, task: dict[str, Any]) -> None:
                 post_event(client, task_id, "task_failed", ev.get("error", "Omega runtime error"), task_state="FAILED", verification_status="BLOCKED")
                 return
 
-        proc.wait(timeout=30)
+        max_dur = max(30, int(task.get("max_duration_seconds") or 21600))
+        try:
+            proc.wait(timeout=max_dur)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            post_event(
+                client,
+                task_id,
+                "task_interrupted",
+                f"Overnight job exceeded max_duration_seconds={max_dur}s and was stopped safely.",
+                task_state="INTERRUPTED",
+                verification_status="NOT_RUN",
+            )
+            return
 
         if omega_status == "waiting":
             client.post(
@@ -273,7 +307,7 @@ def run_task(client: httpx.Client, task: dict[str, Any]) -> None:
             return
 
         if blocked:
-            post_event(client, task_id, "task_blocked", "Execution blocked by missing mandatory sandbox or tool dependency.", task_state="PARTIALLY_COMPLETED", verification_status="BLOCKED")
+            post_event(client, task_id, "task_blocked", "Execution blocked by missing mandatory sandbox or tool dependency.", task_state="BLOCKED", verification_status="BLOCKED")
         elif tests_failed:
             post_event(client, task_id, "task_completed", "Workflow completed with failing tests.", task_state="PARTIALLY_COMPLETED", verification_status="FAILED")
         elif omega_status == "succeeded":

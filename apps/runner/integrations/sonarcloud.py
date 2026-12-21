@@ -61,7 +61,7 @@ class SonarCloudClient:
         transport: httpx.BaseTransport | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
-        self._token = (token if token is not None else (os.getenv("SONARCLOUD_TOKEN") or os.getenv("SONAR_TOKEN") or "")).strip()
+        self._token = token if token is not None else os.getenv("SONARCLOUD_TOKEN", "")
         self.max_retries = max_retries
         self.backoff_seconds = backoff_seconds
         self._transport = transport

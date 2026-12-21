@@ -24,3 +24,4 @@
 | `packages/sample-repo/` | Controlled sample repo with intentional `billing.py` bug for tests/demos | Referenced by `README.md` & E2E tests | **MUST_PRESERVE** |
 | `scripts/` | `check_prerequisites.py`, `run_six_hour_endurance.py`, `launch_six_hour_endurance.ps1`, `diagnose-sonar-auth.ps1` | Core operational tooling | **MUST_PRESERVE** |
 | `LICENSE`, `README.md`, `.env.example`, `sonar-project.properties`, `docker-compose.yml` | Hackathon & repository configuration | Core submission deliverables | **MUST_PRESERVE** |
+

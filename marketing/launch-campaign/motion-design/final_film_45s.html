@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>OWL — Final 45s Launch Film Titles</title>
+<style>
+  :root {
+    --night: #181917;
+    --bg: #F7F7F5;
+    --surface: #FFFFFF;
+    --text: #20211F;
+    --muted: #777873;
+    --border: #E8E8E3;
+    --accent: #C66A45;
+    --success: #347A57;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: var(--night); color: var(--text);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "Consolas", "Cascadia Mono", ui-monospace, monospace; }
+  .scene { position: absolute; inset: 0; display: none; }
+  .mask-line { overflow: hidden; display: block; }
+  .mask-inner { display: inline-block; }
+</style>
+</head>
+<body>
+
+  <!-- 00-04s: THE HOOK -->
+  <div class="scene" id="b-hook" style="background:var(--night);color:#fff;">
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 180px;">
+      <span class="mask-line"><span class="mask-inner" id="h-l1" style="font-size:84px;font-weight:800;letter-spacing:-0.04em;color:#FFFFFF;">CODE CHANGES ARE EASY.</span></span>
+      <div id="h-bar" style="width:120px;height:3px;background:var(--accent);margin:28px 0;transform-origin:left center;"></div>
+      <span class="mask-line"><span class="mask-inner" id="h-l2" style="font-size:84px;font-weight:800;letter-spacing:-0.04em;color:var(--accent);">TRUSTING THEM IS HARD.</span></span>
+    </div>
+  </div>
+
+  <!-- 04-06s: MEET OWL -->
+  <div class="scene" id="b-reveal" style="background:var(--bg);color:var(--text);">
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+      <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#20211F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path id="r-body" d="M5 7l2.5 2h9L19 7v8a7 7 0 0 1-14 0V7z" stroke-dasharray="60" stroke-dashoffset="60" />
+        <circle id="r-el" cx="9.25" cy="12" r="1.5" fill="#20211F" stroke="none" opacity="0" />
+        <circle id="r-er" cx="14.75" cy="12" r="1.5" fill="#20211F" stroke="none" opacity="0" />
+        <path id="r-bk" d="M11 15l1 1.5 1-1.5" stroke-dasharray="10" stroke-dashoffset="10" />
+      </svg>
+      <div style="margin-top:26px;text-align:center;">
+        <span class="mask-line"><span class="mask-inner" id="r-t1" style="font-size:66px;font-weight:800;letter-spacing:-0.035em;">MEET OWL.</span></span>
+        <span class="mask-line" style="margin-top:8px;"><span class="mask-inner" id="r-t2" style="font-size:28px;font-weight:600;color:var(--accent);">Your autonomous development team.</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDITORIAL INTERSTITIAL (LIGHT) -->
+  <div class="scene" id="b-inter" style="background:var(--bg);color:var(--text);">
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 180px;">
+      <div class="mono" id="i-kicker" style="font-size:16px;font-weight:700;letter-spacing:0.14em;color:var(--accent);margin-bottom:18px;"></div>
+      <span class="mask-line"><span class="mask-inner" id="i-l1" style="font-size:74px;font-weight:800;letter-spacing:-0.04em;color:var(--text);"></span></span>
+      <span class="mask-line" style="margin-top:8px;"><span class="mask-inner" id="i-l2" style="font-size:38px;font-weight:600;letter-spacing:-0.02em;color:var(--muted);"></span></span>
+    </div>
+  </div>
+
+  <!-- 42-45s: THE FINISH -->
+  <div class="scene" id="b-finish" style="background:var(--night);color:#fff;">
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+      <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path id="f-body" d="M5 7l2.5 2h9L19 7v8a7 7 0 0 1-14 0V7z" stroke-dasharray="60" stroke-dashoffset="60" />
+        <circle id="f-el" cx="9.25" cy="12" r="1.5" fill="#FFFFFF" stroke="none" opacity="0" />
+        <circle id="f-er" cx="14.75" cy="12" r="1.5" fill="#FFFFFF" stroke="none" opacity="0" />
+        <path id="f-bk" d="M11 15l1 1.5 1-1.5" stroke-dasharray="10" stroke-dashoffset="10" />
+      </svg>
+      <div style="text-align:center;margin-top:30px;">
+        <span class="mask-line"><span class="mask-inner" id="f-t1" style="font-size:48px;font-weight:800;letter-spacing:-0.03em;color:#FFFFFF;">FROM CODE CHANGE TO VERIFIED RESULT.</span></span>
+        <span class="mask-line" style="margin-top:14px;"><span class="mask-inner" id="f-t2" style="font-size:34px;font-weight:700;color:var(--accent);">OWL &mdash; Built for Night Shift.</span></span>
+      </div>
+      <div id="f-url" class="mono" style="margin-top:34px;font-size:18px;color:#A8AAA4;">https://github.com/iamdevdhanush/OWL</div>
+    </div>
+  </div>
+
+<script>
+function clamp(v, lo = 0, hi = 1) { return Math.max(lo, Math.min(hi, v)); }
+function easeOut(t) { t = clamp(t); return 1 - Math.pow(1 - t, 3); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function showOnly(id) {
+  for (const el of document.querySelectorAll('.scene')) el.style.display = el.id === id ? 'block' : 'none';
+}
+
+window.renderTitle = function(id, localT, kicker, line1, line2) {
+  showOnly(id);
+  if (id === 'b-hook') {
+    document.getElementById('h-l1').style.transform = `translateY(${lerp(110, 0, easeOut((localT - 0.15) / 0.5))}%)`;
+    document.getElementById('h-bar').style.transform = `scaleX(${easeOut((localT - 0.9) / 0.5)})`;
+    document.getElementById('h-l2').style.transform = `translateY(${lerp(110, 0, easeOut((localT - 1.65) / 0.55))}%)`;
+  } else if (id === 'b-reveal') {
+    document.getElementById('r-body').style.strokeDashoffset = lerp(60, 0, easeOut(localT / 0.65));
+    document.getElementById('r-bk').style.strokeDashoffset = lerp(10, 0, easeOut((localT - 0.3) / 0.3));
+    const eo = easeOut((localT - 0.3) / 0.25);
+    document.getElementById('r-el').setAttribute('opacity', eo);
+    document.getElementById('r-er').setAttribute('opacity', eo);
+    document.getElementById('r-t1').style.transform = `translateY(${lerp(110, 0, easeOut((localT - 0.45) / 0.45))}%)`;
+    document.getElementById('r-t2').style.transform = `translateY(${lerp(110, 0, easeOut((localT - 0.75) / 0.45))}%)`;
+  } else if (id === 'b-inter') {
+    document.getElementById('i-kicker').textContent = kicker || '';
+    document.getElementById('i-l1').textContent = line1 || '';
+    document.getElementById('i-l2').textContent = line2 || '';
+    document.getElementById('i-kicker').style.opacity = easeOut(localT / 0.35);
+    document.getElementById('i-l1').style.transform = `translateY(${lerp(110, 0, easeOut((localT - 0.12) / 0.45))}%)`;
+    document.getElementById('i-l2').style.transform = `translateY(${lerp(110, 0, easeOut((localT - 0.32) / 0.45))}%)`;
+  } else if (id === 'b-finish') {
+    document.getElementById('f-body').style.strokeDashoffset = lerp(60, 0, easeOut(localT / 0.65));
+    document.getElementById('f-bk').style.strokeDashoffset = lerp(10, 0, easeOut((localT - 0.3) / 0.3));
+    const eo = easeOut((localT - 0.3) / 0.25);
+    document.getElementById('f-el').setAttribute('opacity', eo);
+    document.getElementById('f-er').setAttribute('opacity', eo);
+    document.getElementById('f-t1').style.transform = `translateY(${lerp(110, 0, easeOut((localT - 0.4) / 0.45))}%)`;
+    document.getElementById('f-t2').style.transform = `translateY(${lerp(110, 0, easeOut((localT - 0.75) / 0.45))}%)`;
+    document.getElementById('f-url').style.opacity = easeOut((localT - 1.1) / 0.45);
+  }
+};
+</script>
+</body>
+</html>
+

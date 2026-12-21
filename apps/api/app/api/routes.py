@@ -81,11 +81,15 @@ def _serialize_task(task: Task, repo_name: str | None = None) -> dict[str, Any]:
         "repository_name": repo_name or (task.repository.name if task.repository else ""),
         "branch": task.branch,
         "working_branch": task.working_branch,
+        "base_commit_sha": task.base_commit_sha,
         "permission_level": task.permission_level.value,
         "execution_mode": task.execution_mode,
         "state": task.state.value,
         "verification_status": task.verification_status.value,
         "risk_level": task.risk_level,
+        "current_agent": task.current_agent,
+        "last_heartbeat_at": task.last_heartbeat_at.isoformat() if task.last_heartbeat_at else None,
+        "max_duration_seconds": task.max_duration_seconds,
         "selected_capabilities": task.selected_capabilities,
         "understanding": task.understanding_json,
         "result_summary": task.result_summary,
@@ -863,13 +867,23 @@ async def runner_register(payload: RunnerRegister, db: AsyncSession = Depends(ge
     return {"runner_id": runner.id, "status": runner.status}
 
 
+ACTIVE_EXEC_STATES = [
+    TaskState.RUNNING,
+    TaskState.INVESTIGATING,
+    TaskState.PLANNING,
+    TaskState.EXECUTING,
+    TaskState.TESTING,
+    TaskState.VERIFYING,
+]
+
+
 async def reconcile_stale_tasks(db: AsyncSession) -> int:
-    """Transition orphaned RUNNING tasks with expired leases to RECOVERING."""
+    """Transition orphaned active tasks with expired leases to RECOVERING."""
     now = _utcnow()
     stale_tasks = (
         await db.execute(
             select(Task).where(
-                Task.state == TaskState.RUNNING,
+                Task.state.in_(ACTIVE_EXEC_STATES),
                 (Task.lease_expires_at.is_(None)) | (Task.lease_expires_at < now),
             )
         )
@@ -882,7 +896,7 @@ async def reconcile_stale_tasks(db: AsyncSession) -> int:
             db,
             task.id,
             "workflow_recovered",
-            "Detected interrupted RUNNING task with expired lease; transitioned to RECOVERING.",
+            "Detected interrupted job with expired lease; transitioned to RECOVERING.",
             capability="supervisor",
         )
         count += 1
@@ -1012,8 +1026,9 @@ async def runner_task_heartbeat(
     task = (await db.execute(select(Task).where(Task.id == task_id))).scalar_one_or_none()
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
-    if task.state == TaskState.RUNNING:
+    if task.state in ACTIVE_EXEC_STATES:
         task.lease_expires_at = now + timedelta(seconds=30)
+    task.last_heartbeat_at = now
     runner = (await db.execute(select(Runner).where(Runner.name == runner_name))).scalar_one_or_none()
     if runner:
         runner.last_heartbeat_at = now
@@ -1105,6 +1120,8 @@ async def runner_ingest_event(
     )
 
     if payload.step_key and payload.step_status:
+        if payload.step_status == StepStatus.RUNNING:
+            task.current_agent = payload.capability
         step = (
             await db.execute(
                 select(WorkflowStep).where(WorkflowStep.task_id == task_id, WorkflowStep.step_key == payload.step_key)
@@ -1122,9 +1139,16 @@ async def runner_ingest_event(
     if payload.verification_status:
         task.verification_status = payload.verification_status
 
+    task.last_heartbeat_at = _utcnow()
     if payload.task_state:
         task.state = payload.task_state
-        if payload.task_state in (TaskState.COMPLETED, TaskState.FAILED, TaskState.PARTIALLY_COMPLETED):
+        if payload.task_state in (
+            TaskState.COMPLETED,
+            TaskState.FAILED,
+            TaskState.PARTIALLY_COMPLETED,
+            TaskState.BLOCKED,
+            TaskState.INTERRUPTED,
+        ):
             task.completed_at = _utcnow()
             task.result_summary = redact_secrets(payload.message)
             await generate_morning_report(db, task)

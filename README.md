@@ -11,10 +11,10 @@ OWL is an autonomous software engineering team that lets developers delegate rep
 Conventional AI coding assistants behave like synchronous chatbots: they lose context on interruption, lack least-privilege boundaries, cannot run unattended for hours, and often claim completion without independent verification.
 
 ## 3. Capabilities
-- **Natural-Language Task Understanding & Planning:** Converts requests into structured plans with risk assessment, ambiguity detection, and success criteria.
-- **Dynamic Agent Selection:** Instantiates only needed capabilities (`planner`, `investigator`, `coding`, `testing`, `documentation`, `security`, `auditor`).
-- **Durable Checkpoints & Crash Recovery:** Survives runner/backend interruptions without repeating completed steps.
-- **Trust Ledger & Morning Reports:** Records every event, test count, SonarQube Quality Gate, and diff as verifiable evidence.
+- **Create Overnight Job:** Natural-language task submission with repository selection, permission tier, approval gate toggle, and max runtime budget (`30m`, `2h`, `6h`).
+- **Overnight Lifecycle:** `CREATED → INVESTIGATING → PLANNING → AWAITING_APPROVAL → EXECUTING → TESTING → VERIFYING → COMPLETED` (plus `FAILED`, `BLOCKED`, `INTERRUPTED`, `RECOVERING`).
+- **Omega Investigation & Coordination:** Inspects code via AST/static/test checks, prioritizes findings, and orchestrates Tirion, Docker, and SonarQube via `@future-agi/omega-core` superstep checkpoints.
+- **Trust Ledger & 7-Section Morning Report:** Records every event in an append-only ledger and compiles Job Summary, Investigation, Implementation, Testing, Verification, Failures/Blockers, and Recommendations.
 - **Demo Mode:** Clearly labelled sample repository exploration for first-time users and judges.
 
 ## 4. Architecture

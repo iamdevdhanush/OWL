@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>OWL — Kinetic SaaS Motion Graphics</title>
+<style>
+  :root {
+    --night: #181917;
+    --bg: #F7F7F5;
+    --surface: #FFFFFF;
+    --secondary: #F1F1ED;
+    --text: #20211F;
+    --muted: #777873;
+    --border: #E8E8E3;
+    --accent: #C66A45;
+    --success: #347A57;
+    --error: #B94A48;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: var(--night); color: var(--text);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "Consolas", "Cascadia Mono", ui-monospace, monospace; }
+  .scene { position: absolute; inset: 0; display: none; }
+  .mask-line { overflow: hidden; display: block; }
+  .mask-inner { display: inline-block; }
+  .grid-dark {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none;
+  }
+  .grid-light {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(32,33,31,0.085) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none;
+  }
+  .orb-pill {
+    padding: 10px 20px; border-radius: 999px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    font-size: 16px; font-weight: 700; color: var(--text);
+    box-shadow: 0 14px 32px rgba(24,25,23,0.09);
+  }
+</style>
+</head>
+<body>
+
+  <!-- SEQ 01: KINETIC OPENING HOOK (0.0s - 4.5s) -->
+  <div class="scene" id="seq-01" style="background:var(--night);color:#fff;">
+    <div class="grid-dark"></div>
+
+    <!-- Animated SVG Clock Ring + Telemetry -->
+    <div style="position:absolute;top:64px;left:120px;right:120px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <svg width="34" height="34" viewBox="0 0 36 36">
+          <circle cx="18" cy="18" r="15" fill="none" stroke="#353732" stroke-width="2.5" />
+          <circle id="s1-ring" cx="18" cy="18" r="15" fill="none" stroke="#C66A45" stroke-width="2.5" stroke-dasharray="95" stroke-dashoffset="95" transform="rotate(-90 18 18)" />
+        </svg>
+        <span class="mono" style="font-size:15px;letter-spacing:0.16em;color:#A8AAA4;">NIGHT SHIFT ACTIVE</span>
+      </div>
+      <span class="mono" id="s1-time" style="font-size:18px;font-weight:700;letter-spacing:0.12em;color:var(--accent);">18:30:00</span>
+    </div>
+
+    <!-- Kinetic Word Stagger -->
+    <div style="position:absolute;left:120px;top:220px;letter-spacing:-0.04em;line-height:1.05;">
+      <div style="display:flex;gap:22px;">
+        <span class="mask-line"><span class="mask-inner" id="s1-w1" style="font-size:84px;font-weight:800;color:#FFFFFF;">Engineering</span></span>
+        <span class="mask-line"><span class="mask-inner" id="s1-w2" style="font-size:84px;font-weight:800;color:#FFFFFF;">work</span></span>
+        <span class="mask-line"><span class="mask-inner" id="s1-w3" style="font-size:84px;font-weight:800;color:#FFFFFF;">doesn't</span></span>
+      </div>
+      <div style="display:flex;gap:22px;margin-top:6px;">
+        <span class="mask-line"><span class="mask-inner" id="s1-w4" style="font-size:84px;font-weight:800;color:var(--accent);">stop</span></span>
+        <span class="mask-line"><span class="mask-inner" id="s1-w5" style="font-size:84px;font-weight:800;color:var(--accent);">at 6 PM.</span></span>
+      </div>
+    </div>
+
+    <!-- Travelling Terracotta Signal Line -->
+    <div id="s1-line" style="position:absolute;left:120px;top:450px;width:1680px;height:2px;background:linear-gradient(90deg,var(--accent),transparent);transform-origin:left center;"></div>
+
+    <!-- Animated Failing Code Card -->
+    <div id="s1-issue" style="position:absolute;left:120px;right:120px;bottom:120px;padding:32px 38px;border-radius:18px;background:#111210;border:1.5px solid #30322E;box-shadow:0 30px 70px rgba(0,0,0,0.45);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <span class="mono" style="font-size:18px;font-weight:700;color:#E2E4DE;">packages/sample-repo/billing.py</span>
+        <span id="s1-fail" class="mono" style="background:var(--error);color:#fff;padding:6px 14px;border-radius:8px;font-size:14px;font-weight:700;">PYTEST FAILED</span>
+      </div>
+      <div class="mono" style="font-size:23px;color:#FFA8A8;">return round(price - percent, 2)  # wrong percentage math</div>
+    </div>
+  </div>
+
+  <!-- SEQ 02: KINETIC OWL IDENTITY & ORBITAL PILLS (4.5s - 8.3s) -->
+  <div class="scene" id="seq-02" style="background:var(--bg);color:var(--text);">
+    <div class="grid-light"></div>
+    <div id="s2-iris" style="position:absolute;inset:0;background:var(--accent);clip-path:circle(0% at 50% 50%);opacity:0.12;"></div>
+
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+      <div id="s2-mark-wrap">
+        <svg width="108" height="108" viewBox="0 0 24 24" fill="none" stroke="#20211F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path id="s2-body" d="M5 7l2.5 2h9L19 7v8a7 7 0 0 1-14 0V7z" stroke-dasharray="60" stroke-dashoffset="60" />
+          <circle id="s2-el" cx="9.25" cy="12" r="1.5" fill="#20211F" stroke="none" opacity="0" />
+          <circle id="s2-er" cx="14.75" cy="12" r="1.5" fill="#20211F" stroke="none" opacity="0" />
+          <path id="s2-bk" d="M11 15l1 1.5 1-1.5" stroke-dasharray="10" stroke-dashoffset="10" />
+        </svg>
+      </div>
+      <div style="margin-top:24px;text-align:center;">
+        <span class="mask-line"><span class="mask-inner" id="s2-t1" style="font-size:76px;font-weight:800;letter-spacing:-0.04em;">OWL</span></span>
+        <span class="mask-line" style="margin-top:10px;"><span class="mask-inner" id="s2-t2" style="font-size:30px;font-weight:600;color:var(--accent);">Your autonomous development team.</span></span>
+      </div>
+
+      <!-- Orbital Stack Pills popping in with Spring Physics -->
+      <div style="display:flex;gap:18px;margin-top:44px;">
+        <div class="orb-pill mono" id="s2-p1"><span style="color:var(--accent);">01</span> Omega</div>
+        <div class="orb-pill mono" id="s2-p2"><span style="color:var(--success);">02</span> Tirion</div>
+        <div class="orb-pill mono" id="s2-p3"><span style="color:var(--text);">03</span> Docker</div>
+        <div class="orb-pill mono" id="s2-p4"><span style="color:var(--info);">04</span> SonarQube</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEQ 05: KINETIC TIRION CODE DIFF (2.4s) -->
+  <div class="scene" id="seq-05" style="background:var(--night);color:#fff;">
+    <div class="grid-dark"></div>
+    <div style="position:absolute;top:76px;left:140px;right:140px;display:flex;justify-content:space-between;align-items:center;">
+      <span class="mono" style="font-size:17px;font-weight:700;letter-spacing:0.12em;color:var(--accent);">IMPLEMENTED BY TIRION</span>
+      <span id="s5-badge" class="mono" style="background:var(--success);color:#fff;padding:8px 18px;border-radius:999px;font-size:14px;font-weight:700;">+1 / -1 DIFF CAPTURED</span>
+    </div>
+    <div id="s5-card" style="position:absolute;left:140px;right:140px;top:210px;background:#111210;border:1.5px solid #30322E;border-radius:22px;padding:48px 56px;box-shadow:0 40px 90px rgba(0,0,0,0.45);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;">
+        <span class="mono" style="font-size:25px;font-weight:700;color:#fff;">packages/sample-repo/billing.py</span>
+        <span class="mono" style="font-size:16px;color:#8E908A;">owl/task-1fd4817f &bull; Tirion 0.5.0.983</span>
+      </div>
+      <div class="mono" style="font-size:29px;line-height:1.9;">
+        <div style="color:#65758A;">@@ -1,4 +1,4 @@</div>
+        <div style="color:#D2D4CE;">def apply_discount(price: float, percent: float):</div>
+        <div id="s5-del" style="background:rgba(185,74,72,0.28);color:#FFA8A8;padding:8px 18px;border-radius:8px;margin:10px -12px;">-    return round(price - percent, 2)</div>
+        <div id="s5-add" style="background:rgba(52,122,87,0.34);color:#9AEBB8;padding:8px 18px;border-radius:8px;margin:10px -12px;clip-path:inset(0 100% 0 0);">+    return round(price * (1 - percent / 100), 2)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEQ 06: ANIMATED DOCKER RUNNER & CIRCULAR QUALITY GATE GAUGE (4.0s) -->
+  <div class="scene" id="seq-06" style="background:var(--night);color:#fff;">
+    <div class="grid-dark"></div>
+    <div style="position:absolute;top:76px;left:140px;right:140px;display:flex;justify-content:space-between;align-items:center;">
+      <span class="mono" style="font-size:17px;font-weight:700;letter-spacing:0.12em;color:#9AEBB8;">TESTED IN DOCKER &bull; VERIFIED BY LOCAL SONARQUBE</span>
+      <span class="mono" style="font-size:16px;color:#8E908A;">--network=none</span>
+    </div>
+
+    <!-- Left: Animated Docker Test Terminal -->
+    <div id="s6-left" style="position:absolute;left:140px;top:210px;width:820px;height:520px;background:#111210;border:1.5px solid #30322E;border-radius:22px;padding:44px;box-shadow:0 36px 80px rgba(0,0,0,0.4);">
+      <div class="mono" style="font-size:15px;color:#8E908A;margin-bottom:20px;">DOCKER SANDBOX &bull; owl-sandbox:latest</div>
+      <div class="mono" style="font-size:24px;color:#D2D4CE;">$ pytest -q</div>
+      <div id="s6-dots" class="mono" style="font-size:30px;color:#9AEBB8;margin-top:26px;letter-spacing:0.15em;"></div>
+      <div id="s6-pytest" class="mono" style="font-size:54px;font-weight:800;color:#9AEBB8;margin-top:24px;">4 passed in 0.07s</div>
+      <div class="mono" style="font-size:16px;color:#8E908A;margin-top:26px;">Host fallback disabled &bull; No secrets mounted</div>
+    </div>
+
+    <!-- Right: Animated Circular SVG Quality Gate Gauge -->
+    <div id="s6-sonar" style="position:absolute;right:140px;top:210px;width:760px;height:520px;background:#222320;border:2px solid var(--success);border-radius:22px;padding:44px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="mono" style="font-size:15px;color:#9AEBB8;margin-bottom:10px;">LOCAL SONARQUBE</div>
+          <div style="font-size:44px;font-weight:800;color:#9AEBB8;">QUALITY GATE: OK</div>
+        </div>
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="44" fill="none" stroke="#353732" stroke-width="8" />
+          <circle id="s6-gauge" cx="55" cy="55" r="44" fill="none" stroke="#347A57" stroke-width="8" stroke-linecap="round" stroke-dasharray="277" stroke-dashoffset="277" transform="rotate(-90 55 55)" />
+          <text id="s6-pct" x="55" y="62" text-anchor="middle" fill="#9AEBB8" font-family="Consolas, monospace" font-size="22" font-weight="700">0%</text>
+        </svg>
+      </div>
+      <div style="font-size:24px;color:#E2E4DE;">0 Bugs &bull; 0 Vulnerabilities &bull; 0 Code Smells</div>
+      <div class="mono" style="font-size:15px;color:#8E908A;">CE Task: ac5fec8f-4863-4098-9671-388c121b2892</div>
+    </div>
+  </div>
+
+  <!-- SEQ 07: EVIDENCE SUMMARY (2.6s) -->
+  <div class="scene" id="seq-07" style="background:var(--bg);color:var(--text);">
+    <div class="grid-light"></div>
+    <div style="position:absolute;left:140px;top:150px;">
+      <div class="mono" style="font-size:16px;font-weight:700;letter-spacing:0.14em;color:var(--accent);">VERIFIED BY MORNING</div>
+      <div style="font-size:66px;font-weight:800;letter-spacing:-0.035em;margin-top:8px;">Ready for human review.</div>
+    </div>
+    <div style="position:absolute;left:140px;right:140px;top:350px;display:flex;flex-direction:column;gap:20px;">
+      <div id="s7-r1" style="background:var(--surface);border:1.5px solid var(--border);border-radius:18px;padding:28px 36px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 18px 40px rgba(24,25,23,0.06);">
+        <div><span class="mono" style="color:var(--accent);font-weight:700;">01 OMEGA + TIRION</span> &nbsp; <strong style="font-size:22px;">Investigated billing.py &amp; captured isolated Git diff</strong></div>
+        <span class="mono" style="color:var(--success);font-weight:700;">RECORDED</span>
+      </div>
+      <div id="s7-r2" style="background:var(--surface);border:1.5px solid var(--border);border-radius:18px;padding:28px 36px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 18px 40px rgba(24,25,23,0.06);">
+        <div><span class="mono" style="color:var(--accent);font-weight:700;">02 DOCKER + SONARQUBE</span> &nbsp; <strong style="font-size:22px;">4 passed in 0.07s &bull; Local Quality Gate OK</strong></div>
+        <span class="mono" style="color:var(--success);font-weight:700;">VERIFIED</span>
+      </div>
+      <div id="s7-r3" style="background:var(--surface);border:1.5px solid var(--border);border-radius:18px;padding:28px 36px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 18px 40px rgba(24,25,23,0.06);">
+        <div><span class="mono" style="color:var(--accent);font-weight:700;">03 TRUST LEDGER</span> &nbsp; <strong style="font-size:22px;">SIGKILL recovery (3/3) &bull; Immutable event log &amp; Morning Report</strong></div>
+        <span class="mono" style="color:var(--success);font-weight:700;">ENFORCED</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEQ 08: KINETIC BRAND CLOSE (4.6s) -->
+  <div class="scene" id="seq-08" style="background:var(--night);color:#fff;">
+    <div class="grid-dark"></div>
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+      <div id="s8-mark-wrap">
+        <svg width="104" height="104" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path id="s8-body" d="M5 7l2.5 2h9L19 7v8a7 7 0 0 1-14 0V7z" stroke-dasharray="60" stroke-dashoffset="60" />
+          <circle id="s8-el" cx="9.25" cy="12" r="1.5" fill="#FFFFFF" stroke="none" opacity="0" />
+          <circle id="s8-er" cx="14.75" cy="12" r="1.5" fill="#FFFFFF" stroke="none" opacity="0" />
+          <path id="s8-bk" d="M11 15l1 1.5 1-1.5" stroke-dasharray="10" stroke-dashoffset="10" />
+        </svg>
+      </div>
+      <div style="text-align:center;margin-top:34px;line-height:1.08;letter-spacing:-0.035em;">
+        <span class="mask-line"><span class="mask-inner" id="s8-t1" style="font-size:70px;font-weight:800;color:#FFFFFF;">Your team finishes work.</span></span>
+        <span class="mask-line"><span class="mask-inner" id="s8-t2" style="font-size:70px;font-weight:800;color:var(--accent);">OWL keeps working.</span></span>
+      </div>
+      <div id="s8-url" class="mono" style="margin-top:40px;font-size:21px;color:#A8AAA4;">https://github.com/iamdevdhanush/OWL</div>
+    </div>
+  </div>
+
+<script>
+function clamp(v, lo = 0, hi = 1) { return Math.max(lo, Math.min(hi, v)); }
+function easeOut(t) { t = clamp(t); return 1 - Math.pow(1 - t, 3); }
+function easeBack(t) {
+  t = clamp(t);
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+function lerp(a, b, t) { return a + (b - a) * t; }
+function showOnly(id) {
+  for (const el of document.querySelectorAll('.scene')) el.style.display = el.id === id ? 'block' : 'none';
+}
+
+window.renderSeq = function(seqId, localT) {
+  showOnly(seqId);
+  if (seqId === 'seq-01') {
+    document.getElementById('s1-time').textContent = localT < 1.1 ? '18:30:00' : (localT < 2.2 ? '23:45:12' : '02:14:00 UTC');
+    document.getElementById('s1-ring').style.strokeDashoffset = lerp(95, 0, easeOut(localT / 3.8));
+    const words = ['s1-w1', 's1-w2', 's1-w3', 's1-w4', 's1-w5'];
+    words.forEach((id, idx) => {
+      const p = easeBack((localT - 0.1 - idx * 0.12) / 0.42);
+      document.getElementById(id).style.transform = `translateY(${lerp(115, 0, p)}%)`;
+    });
+    document.getElementById('s1-line').style.transform = `scaleX(${easeOut((localT - 0.4) / 0.8)})`;
+    const iss = easeBack((localT - 1.25) / 0.5);
+    document.getElementById('s1-issue').style.opacity = clamp(iss);
+    document.getElementById('s1-issue').style.transform = `translateY(${lerp(36, 0, iss)}px) scale(${lerp(0.95, 1, iss)})`;
+    const pulse = 1 + 0.06 * Math.sin(localT * 10);
+    document.getElementById('s1-fail').style.transform = `scale(${localT > 1.7 ? pulse : 1})`;
+  } else if (seqId === 'seq-02') {
+    document.getElementById('s2-iris').style.clipPath = `circle(${lerp(0, 75, easeOut(localT / 0.9))}% at 50% 50%)`;
+    document.getElementById('s2-body').style.strokeDashoffset = lerp(60, 0, easeOut(localT / 0.65));
+    document.getElementById('s2-bk').style.strokeDashoffset = lerp(10, 0, easeOut((localT - 0.3) / 0.3));
+    const eo = easeOut((localT - 0.3) / 0.25);
+    document.getElementById('s2-el').setAttribute('opacity', eo);
+    document.getElementById('s2-er').setAttribute('opacity', eo);
+    document.getElementById('s2-mark-wrap').style.transform = `scale(${lerp(0.8, 1.0, easeBack(localT / 0.6))})`;
+    document.getElementById('s2-t1').style.transform = `translateY(${lerp(115, 0, easeBack((localT - 0.4) / 0.45))}%)`;
+    document.getElementById('s2-t2').style.transform = `translateY(${lerp(115, 0, easeOut((localT - 0.68) / 0.4))}%)`;
+    ['s2-p1', 's2-p2', 's2-p3', 's2-p4'].forEach((id, i) => {
+      const p = easeBack((localT - 1.05 - i * 0.14) / 0.38);
+      const el = document.getElementById(id);
+      el.style.opacity = clamp(p);
+      el.style.transform = `translateY(${lerp(24, 0, p)}px) scale(${lerp(0.86, 1, p)})`;
+    });
+  } else if (seqId === 'seq-05') {
+    const c = easeBack(localT / 0.45);
+    document.getElementById('s5-card').style.transform = `scale(${lerp(0.94, 1, c)})`;
+    const sweep = easeOut((localT - 0.45) / 0.65);
+    document.getElementById('s5-add').style.clipPath = `inset(0 ${lerp(100, 0, sweep)}% 0 0)`;
+    const b = easeBack((localT - 0.95) / 0.4);
+    document.getElementById('s5-badge').style.opacity = clamp(b);
+    document.getElementById('s5-badge').style.transform = `scale(${lerp(0.75, 1, b)})`;
+  } else if (seqId === 'seq-06') {
+    const dotsCount = Math.min(4, Math.floor(localT / 0.22));
+    document.getElementById('s6-dots').textContent = '.'.repeat(dotsCount) + (dotsCount === 4 ? '   [100%]' : '');
+    const p1 = easeBack((localT - 0.95) / 0.4);
+    document.getElementById('s6-pytest').style.opacity = clamp(p1);
+    document.getElementById('s6-pytest').style.transform = `scale(${lerp(0.88, 1, p1)})`;
+    const p2 = easeBack((localT - 1.25) / 0.45);
+    document.getElementById('s6-sonar').style.opacity = clamp(p2);
+    document.getElementById('s6-sonar').style.transform = `translateY(${lerp(26, 0, p2)}px)`;
+    const gp = easeOut((localT - 1.55) / 0.95);
+    document.getElementById('s6-gauge').style.strokeDashoffset = lerp(277, 0, gp);
+    document.getElementById('s6-pct').textContent = `${Math.round(gp * 100)}%`;
+  } else if (seqId === 'seq-07') {
+    [['s7-r1', 0.1], ['s7-r2', 0.45], ['s7-r3', 0.8]].forEach(([id, at]) => {
+      const p = easeBack((localT - at) / 0.42);
+      const el = document.getElementById(id);
+      el.style.opacity = clamp(p);
+      el.style.transform = `translateY(${lerp(26, 0, p)}px) scale(${lerp(0.96, 1, p)})`;
+    });
+  } else if (seqId === 'seq-08') {
+    document.getElementById('s8-mark-wrap').style.transform = `scale(${lerp(0.82, 1, easeBack(localT / 0.6))})`;
+    document.getElementById('s8-body').style.strokeDashoffset = lerp(60, 0, easeOut((localT - 0.1) / 0.65));
+    document.getElementById('s8-bk').style.strokeDashoffset = lerp(10, 0, easeOut((localT - 0.4) / 0.3));
+    const eo = easeOut((localT - 0.4) / 0.25);
+    document.getElementById('s8-el').setAttribute('opacity', eo);
+    document.getElementById('s8-er').setAttribute('opacity', eo);
+    document.getElementById('s8-t1').style.transform = `translateY(${lerp(115, 0, easeBack((localT - 0.45) / 0.45))}%)`;
+    document.getElementById('s8-t2').style.transform = `translateY(${lerp(115, 0, easeBack((localT - 0.75) / 0.45))}%)`;
+    document.getElementById('s8-url').style.opacity = easeOut((localT - 1.2) / 0.45);
+  }
+};
+</script>
+</body>
+</html>

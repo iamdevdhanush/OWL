@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "OWL — Autonomous Development Team",
-  description: "Your development team doesn't clock out.",
+  title: "OWL — Overnight Engineering",
+  description: "Give OWL the night. Get the work by morning.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -13,4 +13,3 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
-

@@ -6,17 +6,18 @@ const config: Config = {
     extend: {
       colors: {
         owl: {
-          bg: "#F7F7F5",
-          surface: "#FFFFFF",
-          secondary: "#F1F1ED",
-          text: "#20211F",
-          muted: "#777873",
-          border: "#E8E8E3",
-          accent: "#C66A45",
-          success: "#347A57",
-          warning: "#B27A32",
-          error: "#B94A48",
-          info: "#65758A",
+          bg: "#F2F1EC",
+          surface: "#FBFBF8",
+          secondary: "#EAE8E1",
+          text: "#111111",
+          muted: "#5E5E58",
+          border: "#111111",
+          subtle: "#D5D3CB",
+          accent: "#F23D00",
+          success: "#15803D",
+          warning: "#B45309",
+          error: "#DC2626",
+          info: "#334155",
         },
       },
     },
@@ -25,4 +26,3 @@ const config: Config = {
 };
 
 export default config;
-
