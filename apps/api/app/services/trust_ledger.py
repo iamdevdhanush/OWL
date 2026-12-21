@@ -108,8 +108,11 @@ async def generate_morning_report(db: AsyncSession, task: Task) -> Report:
     ]
 
     findings: list[dict[str, Any]] = []
+    repo_profiles: list[str] = []
     for s in steps:
         out = s.output_json or {}
+        if isinstance(out.get("repo_profile"), str) and out["repo_profile"]:
+            repo_profiles.append(out["repo_profile"])
         if isinstance(out.get("findings"), list):
             findings.extend(out["findings"])
         if isinstance(out.get("selected_issue"), dict):
@@ -206,11 +209,14 @@ async def generate_morning_report(db: AsyncSession, task: Task) -> Report:
         "",
         "## Investigation",
     ]
+    if repo_profiles:
+        for prof in repo_profiles:
+            md_lines.append(f"- **Repository Profile:** {prof}")
     if findings:
         for f in findings[:15]:
             loc = f"{f.get('file', '')}:{f.get('line')}" if f.get("line") else f.get("file", "repo")
             md_lines.append(f"- **[{f.get('severity', 'INFO')}]** `{loc}` — {f.get('description', '')}")
-    else:
+    elif not repo_profiles:
         md_lines.append("- No defects or anomalies recorded during investigation.")
 
     md_lines.extend(

@@ -71,6 +71,14 @@ def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _iso_utc(dt: datetime | None) -> str | None:
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.isoformat()
+
+
 def _serialize_task(task: Task, repo_name: str | None = None) -> dict[str, Any]:
     return {
         "id": task.id,
@@ -88,16 +96,16 @@ def _serialize_task(task: Task, repo_name: str | None = None) -> dict[str, Any]:
         "verification_status": task.verification_status.value,
         "risk_level": task.risk_level,
         "current_agent": task.current_agent,
-        "last_heartbeat_at": task.last_heartbeat_at.isoformat() if task.last_heartbeat_at else None,
+        "last_heartbeat_at": _iso_utc(task.last_heartbeat_at),
         "max_duration_seconds": task.max_duration_seconds,
         "selected_capabilities": task.selected_capabilities,
         "understanding": task.understanding_json,
         "result_summary": task.result_summary,
         "error_message": task.error_message,
         "is_demo": task.is_demo,
-        "started_at": task.started_at.isoformat() if task.started_at else None,
-        "completed_at": task.completed_at.isoformat() if task.completed_at else None,
-        "created_at": task.created_at.isoformat(),
+        "started_at": _iso_utc(task.started_at),
+        "completed_at": _iso_utc(task.completed_at),
+        "created_at": _iso_utc(task.created_at),
     }
 
 
@@ -117,7 +125,7 @@ async def health_check(db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
     sonar_reachable = False
     if settings.sonar_host_url:
         try:
-            async with httpx.AsyncClient(timeout=2.0) as client:
+            async with httpx.AsyncClient(timeout=0.4) as client:
                 resp = await client.get(f"{settings.sonar_host_url.rstrip('/')}/api/system/status")
                 sonar_reachable = resp.status_code == 200
         except Exception:
@@ -575,7 +583,7 @@ async def get_task_events(
             "capability": e.capability,
             "message": e.message,
             "payload": e.payload_json,
-            "created_at": e.created_at.isoformat(),
+            "created_at": _iso_utc(e.created_at),
         }
         for e in events
     ]
@@ -614,7 +622,7 @@ async def stream_task_events(
                                     "capability": e.capability,
                                     "message": e.message,
                                     "payload": e.payload_json,
-                                    "created_at": e.created_at.isoformat(),
+                                    "created_at": _iso_utc(e.created_at),
                                 }
                             ),
                         }

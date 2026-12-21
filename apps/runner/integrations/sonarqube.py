@@ -118,11 +118,13 @@ def run_sonarqube_analysis(
             message=auth_msg,
         )
 
+    exclusions = "-Dsonar.exclusions=**/node_modules/**,**/dist/**,**/.next/**,**/__pycache__/**,**/.venv/**,**/.git/**"
     if scanner_bin:
         cmd = [
             scanner_bin,
             f"-Dsonar.projectKey={project_key}",
             "-Dsonar.sources=.",
+            exclusions,
             f"-Dsonar.host.url={sonar_host_url.rstrip('/')}",
             f"-Dsonar.token={sonar_token}",
         ]
@@ -138,6 +140,7 @@ def run_sonarqube_analysis(
             "sonarsource/sonar-scanner-cli",
             f"-Dsonar.projectKey={project_key}",
             "-Dsonar.sources=.",
+            exclusions,
             "-Dsonar.working.directory=/usr/src/.scannerwork",
             f"-Dsonar.host.url={container_host}",
             f"-Dsonar.token={sonar_token}",

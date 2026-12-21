@@ -27,10 +27,17 @@ def analyze_request(
     lowered = prompt.strip().lower()
     is_ambiguous = lowered in AMBIGUOUS_PHRASES or len(lowered.split()) < 3
 
-    capabilities: list[str] = ["planner", "investigator"]
+    capabilities: list[str] = ["investigator", "planner"]
     for cap, keywords in CAPABILITY_RULES:
         if any(kw in lowered for kw in keywords) and cap not in capabilities:
             capabilities.append(cap)
+
+    is_pure_doc = (
+        "documentation" in capabilities
+        and not any(kw in lowered for kw in ("fix", "bug", "refactor", "patch", "pytest", "unit test", "failing", "sonarqube", "sonarcloud", "security", "vulnerability"))
+    )
+    if is_pure_doc and "coding" in capabilities:
+        capabilities.remove("coding")
 
     if "coding" in capabilities and "testing" not in capabilities:
         capabilities.append("testing")
@@ -73,8 +80,8 @@ def analyze_request(
     )
 
     steps = [
-        {"key": "understand", "title": "Understand request & inspect constraints", "capability": "planner"},
         {"key": "investigate", "title": f"Inspect {repo_name} codebase and gather evidence", "capability": "investigator"},
+        {"key": "understand", "title": "Understand request & build execution plan", "capability": "planner"},
     ]
 
     if "security" in normalized_caps:
