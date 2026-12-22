@@ -45,9 +45,17 @@ export default function HomePage() {
       />
       <SiteHeader active="home" />
 
-      <main>
+      <main className="relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[520px]"
+          style={{
+            background:
+              "radial-gradient(ellipse 75% 55% at 50% -5%, rgba(121, 61, 83, 0.24), transparent 70%)",
+          }}
+        />
         {/* HERO SECTION */}
-        <section className="max-w-6xl mx-auto px-6 pt-16 pb-14 space-y-8 owl-reveal">
+        <section className="relative max-w-6xl mx-auto px-6 pt-16 pb-14 space-y-8 owl-reveal">
           <div className="max-w-3xl space-y-4">
             <div className="inline-flex items-center gap-2.5">
               <img
@@ -120,14 +128,25 @@ export default function HomePage() {
                     <span>packages/sample-repo/billing.py</span>
                     <span>owl/task-a9ec1874</span>
                   </div>
-                  <pre className="text-[12px] leading-relaxed overflow-x-auto text-[#F4F0EB]">
-{`- return round(price - percent, 2)
-+ return round(price * (1 - percent / 100), 2)
-
-[Docker Sandbox] pytest -q -> 4 passed, 0 failed (exit 0)
-[SonarQube]      Quality Gate: PASSED
-[Trust Ledger]   Checkpoint persisted & Morning Report ready`}
-                  </pre>
+                  <div className="font-mono text-[12px] leading-relaxed overflow-x-auto space-y-1">
+                    <div className="px-2.5 py-1 rounded bg-[#B76C70]/15 text-[#F4B8BC]">
+                      - return round(price - percent, 2)
+                    </div>
+                    <div className="px-2.5 py-1 rounded bg-[#648675]/15 text-[#A7DFC2]">
+                      + return round(price * (1 - percent / 100), 2)
+                    </div>
+                    <div className="pt-3 space-y-1 text-[#D8D1D5]">
+                      <div>
+                        <span className="text-[#B58A62]">[Docker Sandbox]</span> pytest -q → 4 passed, 0 failed (exit 0)
+                      </div>
+                      <div>
+                        <span className="text-[#648675]">[SonarQube]</span>      Quality Gate: PASSED
+                      </div>
+                      <div>
+                        <span className="text-[#B98B99]">[Trust Ledger]</span>   Checkpoint persisted &amp; Morning Report ready
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

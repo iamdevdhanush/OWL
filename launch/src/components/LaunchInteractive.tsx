@@ -44,15 +44,25 @@ export function HeroActionToggle({ installCommand }: { installCommand: string })
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       {mode === "install" ? (
-        <button
-          type="button"
-          onClick={copyInstall}
-          className="inline-flex items-center gap-3 px-5 py-3 rounded-full bg-[#F4F0EB] text-[#141213] font-mono text-[12px] font-semibold hover:bg-white transition-colors"
-        >
-          <Terminal className="w-4 h-4 shrink-0" />
-          <span className="truncate max-w-[70vw] sm:max-w-none">Install OWL — {installCommand}</span>
-          {copied ? <Check className="w-4 h-4 text-[#2B6E57] shrink-0" /> : <Copy className="w-4 h-4 shrink-0" />}
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/install/"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#F4F0EB] text-[#141213] text-[14px] font-semibold hover:bg-white transition-colors shadow-sm"
+          >
+            Install OWL
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+          <button
+            type="button"
+            onClick={copyInstall}
+            title={installCommand}
+            className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1C181A] border border-white/10 text-[#D8D1D5] font-mono text-[12px] hover:border-[#B98B99]/60 transition-colors"
+          >
+            <Terminal className="w-3.5 h-3.5 text-[#B98B99] shrink-0" />
+            <span>git clone .../OWL.git</span>
+            {copied ? <Check className="w-3.5 h-3.5 text-[#648675] shrink-0" /> : <Copy className="w-3.5 h-3.5 text-[#A89FA5] shrink-0" />}
+          </button>
+        </div>
       ) : (
         <Link
           href="/docs/"
