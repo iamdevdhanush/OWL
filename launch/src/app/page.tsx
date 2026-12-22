@@ -137,7 +137,7 @@ export default function HomePage() {
                     </div>
                     <div className="pt-3 space-y-1 text-[#D8D1D5]">
                       <div>
-                        <span className="text-[#B58A62]">[Docker Sandbox]</span> pytest -q → 4 passed, 0 failed (exit 0)
+                        <span className="text-[#60A5FA]">[Docker Sandbox]</span> pytest -q → 4 passed, 0 failed (exit 0)
                       </div>
                       <div>
                         <span className="text-[#648675]">[SonarQube]</span>      Quality Gate: PASSED
@@ -389,9 +389,16 @@ python apps/runner/runner.py`}
 
               <Link
                 href="/docs/"
-                className="group rounded-xl overflow-hidden border border-white/10 bg-[#1A1718] hover:border-[#648675]/60 transition-colors"
+                className="group rounded-xl overflow-hidden border border-white/10 bg-[#1A1718] hover:border-[#60A5FA]/60 transition-colors"
               >
-                <div className="h-36 bg-gradient-to-br from-[#1D4D3D] to-[#2D7A5E] flex items-center justify-center">
+                <div
+                  className="h-36 flex items-center justify-center"
+                  style={{
+                    backgroundColor: "#3B5BDB",
+                    backgroundImage: `url("${TOPO_SVG}"), linear-gradient(135deg, #2B45B8 0%, #4C6EF5 100%)`,
+                    backgroundSize: "320px 320px, cover",
+                  }}
+                >
                   <span className="font-serif text-[28px] text-[#FBF8F4]">Documentation</span>
                 </div>
                 <div className="p-5 flex items-center justify-between">
@@ -401,7 +408,7 @@ python apps/runner/runner.py`}
                       Setup prerequisites, environment variables, and verification workflows.
                     </div>
                   </div>
-                  <Terminal className="w-4 h-4 text-[#648675]" />
+                  <Terminal className="w-4 h-4 text-[#60A5FA]" />
                 </div>
               </Link>
             </div>
