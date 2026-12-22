@@ -108,12 +108,12 @@ export default function HomePage() {
 
           <HeroActionToggle installCommand={INSTALL_COMMAND} />
 
-          {/* COBALT BLUE TOPOGRAPHIC SHOWCASE FRAME */}
+          {/* MIDNIGHT INDIGO TOPOGRAPHIC SHOWCASE FRAME */}
           <div
             className="rounded-2xl p-5 sm:p-8 border border-white/10 overflow-hidden"
             style={{
-              backgroundColor: "#3B5BDB",
-              backgroundImage: `url("${TOPO_SVG}"), linear-gradient(135deg, #2B45B8 0%, #3B5BDB 52%, #4C6EF5 100%)`,
+              backgroundColor: "#1B194E",
+              backgroundImage: `url("${TOPO_SVG}"), linear-gradient(135deg, #161442 0%, #1F1D5C 55%, #2D2A7A 100%)`,
               backgroundSize: "320px 320px, cover",
             }}
           >
@@ -419,8 +419,8 @@ python apps/runner/runner.py`}
                 <div
                   className="h-36 flex items-center justify-center"
                   style={{
-                    backgroundColor: "#3B5BDB",
-                    backgroundImage: `url("${TOPO_SVG}"), linear-gradient(135deg, #2B45B8 0%, #4C6EF5 100%)`,
+                    backgroundColor: "#1B194E",
+                    backgroundImage: `url("${TOPO_SVG}"), linear-gradient(135deg, #161442 0%, #26236E 100%)`,
                     backgroundSize: "320px 320px, cover",
                   }}
                 >
