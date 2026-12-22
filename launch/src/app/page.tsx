@@ -56,24 +56,24 @@ export default function HomePage() {
             maskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%)",
           }}
         />
-        {/* SUBTLE WHITE ARCHITECTURAL GUTTER RAILS (DESKTOP) */}
+        {/* CRISP WHITE ARCHITECTURAL GUTTER RAILS */}
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden 2xl:flex justify-between absolute inset-x-6 top-10 h-[440px] font-mono text-[11px] text-white/25 select-none"
+          className="pointer-events-none hidden xl:flex justify-between absolute inset-x-3 top-10 h-[440px] font-mono text-[11px] text-white/60 select-none"
         >
-          <div className="flex flex-col justify-between items-center border-l border-white/10 pl-3 py-2">
-            <span>+</span>
+          <div className="flex flex-col justify-between items-center border-l border-white/25 pl-2.5 py-2">
+            <span className="text-white/80">+</span>
             <span className="[writing-mode:vertical-rl] rotate-180 tracking-[0.28em] text-[10px]">
               OWL // OVERNIGHT ENGINE
             </span>
-            <span>+</span>
+            <span className="text-white/80">+</span>
           </div>
-          <div className="flex flex-col justify-between items-center border-r border-white/10 pr-3 py-2">
-            <span>+</span>
+          <div className="flex flex-col justify-between items-center border-r border-white/25 pr-2.5 py-2">
+            <span className="text-white/80">+</span>
             <span className="[writing-mode:vertical-rl] tracking-[0.28em] text-[10px]">
               OMEGA · TIRION · DOCKER
             </span>
-            <span>+</span>
+            <span className="text-white/80">+</span>
           </div>
         </div>
         {/* HERO SECTION */}
