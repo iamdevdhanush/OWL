@@ -20,10 +20,14 @@ export function OwlMark({
         d="M5 5L11.5 9.2H20.5L27 5L28 15C28 22.8 22.8 28 16 28.5C9.2 28 4 22.8 4 15L5 5Z"
         fill="currentColor"
       />
-      <circle cx="10.8" cy="14.5" r="4.4" fill={cutout} />
-      <circle cx="21.2" cy="14.5" r="4.4" fill={cutout} />
-      <circle cx="10.8" cy="14.5" r="2.0" fill="#793D53" />
-      <circle cx="21.2" cy="14.5" r="2.0" fill="#793D53" />
+      <g className="owl-eye">
+        <circle cx="10.8" cy="14.5" r="4.4" fill={cutout} />
+        <circle cx="10.8" cy="14.5" r="2.0" fill="#793D53" />
+      </g>
+      <g className="owl-eye">
+        <circle cx="21.2" cy="14.5" r="4.4" fill={cutout} />
+        <circle cx="21.2" cy="14.5" r="2.0" fill="#793D53" />
+      </g>
       <path d="M16 17L18 20L16 22.6L14 20L16 17Z" fill={cutout} />
     </svg>
   );

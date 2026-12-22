@@ -112,10 +112,26 @@ body {
   pointer-events: none;
 }
 
+@keyframes owl-eye-blink {
+  0%, 90%, 100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.12);
+  }
+}
+
+.owl-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: owl-eye-blink 4.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .owl-reveal,
   .owl-pill-beam-wrap::before,
-  .owl-hero-beam-wrap::before {
+  .owl-hero-beam-wrap::before,
+  .owl-eye {
     animation: none;
   }
 }
