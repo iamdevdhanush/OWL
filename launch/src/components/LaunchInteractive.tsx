@@ -44,34 +44,34 @@ export function HeroActionToggle({ installCommand }: { installCommand: string })
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       {mode === "install" ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/install/"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#F4F0EB] text-[#141213] text-[14px] font-semibold hover:bg-white transition-colors shadow-sm"
-          >
-            Install OWL
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-          <button
-            type="button"
-            onClick={copyInstall}
-            title={installCommand}
-            className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1C181A] border border-white/10 text-[#D8D1D5] font-mono text-[12px] hover:border-[#B98B99]/60 transition-colors"
-          >
-            <Terminal className="w-3.5 h-3.5 text-[#B98B99] shrink-0" />
-            <span>git clone .../OWL.git</span>
-            {copied ? <Check className="w-3.5 h-3.5 text-[#648675] shrink-0" /> : <Copy className="w-3.5 h-3.5 text-[#A89FA5] shrink-0" />}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={copyInstall}
+          title={installCommand}
+          className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1C181A] border border-white/15 text-[#E5DFE2] font-mono text-[12px] hover:border-[#B98B99]/60 transition-colors"
+        >
+          <Terminal className="w-3.5 h-3.5 text-[#B98B99] shrink-0" />
+          <span>git clone https://github.com/iamdevdhanush/OWL.git</span>
+          {copied ? <Check className="w-3.5 h-3.5 text-[#648675] shrink-0" /> : <Copy className="w-3.5 h-3.5 text-[#A89FA5] shrink-0" />}
+        </button>
       ) : (
         <Link
           href="/docs/"
-          className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#F4F0EB] text-[#141213] text-[14px] font-semibold hover:bg-white transition-colors"
+          className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#1C181A] border border-white/15 text-[#F4F0EB] text-[13px] font-medium hover:border-[#B98B99]/60 transition-colors"
         >
           Read Documentation
-          <ArrowRight className="w-4 h-4" />
+          <ArrowRight className="w-4 h-4 text-[#B98B99]" />
         </Link>
       )}
+
+      <div className="hidden lg:flex items-center gap-2 font-mono text-[11px] text-[#A89FA5]">
+        {["Omega", "Tirion", "Docker", "SonarQube", "Trust Ledger"].map((item, idx) => (
+          <React.Fragment key={item}>
+            {idx > 0 && <span className="text-white/20">·</span>}
+            <span>{item}</span>
+          </React.Fragment>
+        ))}
+      </div>
 
       <div className="inline-flex items-center p-1 rounded-full bg-[#1E1A1C] border border-white/10 text-[12px]">
         <button

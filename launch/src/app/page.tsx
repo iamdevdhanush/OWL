@@ -48,14 +48,15 @@ export default function HomePage() {
       <main className="relative">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[520px]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[680px]"
           style={{
-            background:
-              "radial-gradient(ellipse 75% 55% at 50% -5%, rgba(121, 61, 83, 0.24), transparent 70%)",
+            backgroundImage:
+              "radial-gradient(ellipse 75% 55% at 50% -5%, rgba(121, 61, 83, 0.24), transparent 70%), radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.055) 1px, transparent 0)",
+            backgroundSize: "100% 100%, 24px 24px",
           }}
         />
         {/* HERO SECTION */}
-        <section className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-14 space-y-10 owl-reveal">
+        <section className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-14 space-y-8 owl-reveal">
           {/* CLOUDFLARE-INSPIRED BURGUNDY HERO BANNER */}
           <div
             className="relative rounded-2xl overflow-hidden border border-white/15 px-6 sm:px-12 py-20 sm:py-28 text-center shadow-2xl"
