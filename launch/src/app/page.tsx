@@ -55,30 +55,55 @@ export default function HomePage() {
           }}
         />
         {/* HERO SECTION */}
-        <section className="relative max-w-6xl mx-auto px-6 pt-16 pb-14 space-y-8 owl-reveal">
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2.5">
-              <img
-                src="/owl-mark.svg"
-                alt="OWL autonomous software engineering emblem"
-                width={24}
-                height={24}
-                className="w-6 h-6 rounded"
-              />
-              <span className="font-mono text-[11px] uppercase tracking-widest text-[#B98B99]">
-                AUTONOMOUS DEVELOPMENT AGENT
-              </span>
+        <section className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-14 space-y-10 owl-reveal">
+          {/* CLOUDFLARE-INSPIRED BURGUNDY HERO BANNER */}
+          <div
+            className="relative rounded-2xl overflow-hidden border border-white/15 px-6 sm:px-12 py-20 sm:py-28 text-center shadow-2xl"
+            style={{
+              backgroundColor: "#542638",
+              backgroundImage:
+                "radial-gradient(ellipse 58% 42% at 50% 104%, rgba(255, 236, 179, 0.82) 0%, rgba(212, 162, 78, 0.45) 36%, rgba(121, 61, 83, 0.15) 68%, transparent 85%), radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.08) 1px, transparent 0), linear-gradient(160deg, #542638 0%, #6E3349 52%, #471F2E 100%)",
+              backgroundSize: "100% 100%, 10px 10px, 100% 100%",
+            }}
+          >
+            <div className="relative z-10 max-w-3xl mx-auto space-y-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#141213]/35 border border-white/15 font-mono text-[11px] uppercase tracking-widest text-[#FBF8F4]">
+                <img
+                  src="/owl-mark.svg"
+                  alt="OWL autonomous software engineering emblem"
+                  width={16}
+                  height={16}
+                  className="w-4 h-4 rounded-sm"
+                />
+                <span>Autonomous Engineering Agent</span>
+              </div>
+
+              <h1 className="font-serif text-[40px] sm:text-[56px] leading-[1.06] tracking-tight text-[#FBF8F4]">
+                Give OWL the night.
+                <br />
+                Wake up to verified code.
+              </h1>
+
+              <p className="text-[15px] sm:text-[17px] text-[#F4F0EB]/85 max-w-xl mx-auto leading-relaxed">
+                Plans with Omega, codes with Tirion on isolated branches, tests in Docker, and
+                delivers an honest Morning Report—without clocking out.
+              </p>
+
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href="/install/"
+                  className="px-7 py-3 rounded-full bg-[#FBF8F4] text-[#171416] text-[14px] font-semibold hover:bg-white transition-colors shadow-lg"
+                >
+                  Install OWL →
+                </Link>
+                <Link
+                  href="/docs/"
+                  className="px-6 py-3 rounded-full bg-[#141213]/40 border border-white/20 text-[#FBF8F4] text-[14px] font-medium hover:bg-[#141213]/60 transition-colors"
+                >
+                  Read Docs
+                </Link>
+              </div>
             </div>
-            <h1 className="font-serif text-[40px] sm:text-[52px] leading-[1.08] tracking-tight text-[#FBF8F4]">
-              Give OWL the night.
-              <br />
-              Wake up to verified code.
-            </h1>
-            <p className="text-[16px] text-[#A89FA5] max-w-2xl leading-relaxed">
-              An autonomous software engineering agent that investigates repositories, plans with
-              Omega, codes with Tirion on isolated branches, tests in Docker, and delivers an
-              honest Morning Report.
-            </p>
           </div>
 
           <HeroActionToggle installCommand={INSTALL_COMMAND} />
