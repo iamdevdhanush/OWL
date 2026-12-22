@@ -108,12 +108,12 @@ export default function HomePage() {
 
           <HeroActionToggle installCommand={INSTALL_COMMAND} />
 
-          {/* BURGUNDY TOPOGRAPHIC SHOWCASE FRAME */}
+          {/* COBALT BLUE TOPOGRAPHIC SHOWCASE FRAME */}
           <div
             className="rounded-2xl p-5 sm:p-8 border border-white/10 overflow-hidden"
             style={{
-              backgroundColor: "#542638",
-              backgroundImage: `url("${TOPO_SVG}"), linear-gradient(135deg, #542638 0%, #793D53 55%, #B58A62 100%)`,
+              backgroundColor: "#3B5BDB",
+              backgroundImage: `url("${TOPO_SVG}"), linear-gradient(135deg, #2B45B8 0%, #3B5BDB 52%, #4C6EF5 100%)`,
               backgroundSize: "320px 320px, cover",
             }}
           >
