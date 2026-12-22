@@ -61,12 +61,17 @@ export function SiteHeader({
               </svg>
             </a>
           )}
-          <Link
-            href="/install/"
-            className="px-4 py-2 rounded-full bg-[#F4F0EB] text-[#141213] text-[13px] font-semibold hover:bg-white transition-colors"
-          >
-            Install OWL
-          </Link>
+          <span className="owl-pill-beam-wrap">
+            <Link
+              href="/install/"
+              className="owl-pill-beam-inner inline-flex items-center gap-1.5 px-4 py-1.5 text-[#FBF8F4] text-[13px] font-semibold hover:text-white transition-colors"
+            >
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 text-[#F6DC8D]" aria-hidden="true">
+                <path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M3 13.5h10" />
+              </svg>
+              <span>Install OWL</span>
+            </Link>
+          </span>
         </div>
       </div>
     </header>
