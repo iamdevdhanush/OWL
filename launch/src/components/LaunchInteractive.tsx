@@ -44,16 +44,18 @@ export function HeroActionToggle({ installCommand }: { installCommand: string })
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       {mode === "install" ? (
-        <button
-          type="button"
-          onClick={copyInstall}
-          title={installCommand}
-          className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1C181A] border border-white/15 text-[#E5DFE2] font-mono text-[12px] hover:border-[#B98B99]/60 transition-colors"
-        >
-          <Terminal className="w-3.5 h-3.5 text-[#B98B99] shrink-0" />
-          <span>git clone https://github.com/iamdevdhanush/OWL.git</span>
-          {copied ? <Check className="w-3.5 h-3.5 text-[#648675] shrink-0" /> : <Copy className="w-3.5 h-3.5 text-[#A89FA5] shrink-0" />}
-        </button>
+        <span className="owl-pill-beam-wrap">
+          <button
+            type="button"
+            onClick={copyInstall}
+            title={installCommand}
+            className="owl-pill-beam-inner inline-flex items-center gap-2.5 px-4 py-2.5 text-[#E5DFE2] font-mono text-[12px] hover:text-white transition-colors"
+          >
+            <Terminal className="w-3.5 h-3.5 text-[#F6DC8D] shrink-0" />
+            <span>git clone https://github.com/iamdevdhanush/OWL.git</span>
+            {copied ? <Check className="w-3.5 h-3.5 text-[#648675] shrink-0" /> : <Copy className="w-3.5 h-3.5 text-[#A89FA5] shrink-0" />}
+          </button>
+        </span>
       ) : (
         <Link
           href="/docs/"

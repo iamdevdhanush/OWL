@@ -36,8 +36,55 @@ body {
   animation: owl-fade-in 0.22s ease-out;
 }
 
+@keyframes owl-beam-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.owl-pill-beam-wrap {
+  position: relative;
+  display: inline-flex;
+  background-color: rgba(255, 255, 255, 0.12);
+  padding: 1.5px;
+  border-radius: 9999px;
+  overflow: hidden;
+  box-shadow: 0 2px 14px rgba(212, 175, 55, 0.18);
+}
+
+.owl-pill-beam-wrap::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 270deg,
+    rgba(212, 175, 55, 0.35) 305deg,
+    #D4AF37 332deg,
+    #F6DC8D 348deg,
+    #FFF3C4 355deg,
+    transparent 360deg
+  );
+  animation: owl-beam-spin 6.5s linear infinite;
+  pointer-events: none;
+}
+
+.owl-pill-beam-inner {
+  position: relative;
+  background-color: #1C181A;
+  border-radius: 9999px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .owl-reveal {
+  .owl-reveal,
+  .owl-pill-beam-wrap::before {
     animation: none;
   }
 }
