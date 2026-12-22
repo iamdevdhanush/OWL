@@ -63,32 +63,95 @@ export default function ArchitecturePage() {
           </p>
         </div>
 
-        <section className="rounded-xl bg-[#1A1718] border border-white/10 p-6 space-y-4">
-          <h2 className="font-serif text-[22px] text-[#FBF8F4]">Monorepo Topology</h2>
-          <pre className="p-4 rounded-lg bg-[#110F10] border border-white/10 font-mono text-[12px] leading-relaxed overflow-x-auto text-[#E5DFE2]">
-{`+-----------------------------------------------------------------------+
-|                       OWL Web App (apps/web)                          |
-|  Next.js App Router · TypeScript · Tailwind CSS · SSE Live Stream     |
-+----------------------------------+------------------------------------+
-                                   | HTTP / SSE
-+----------------------------------v------------------------------------+
-|                   OWL Control Plane (apps/api)                        |
-|  FastAPI · SQLAlchemy · Alembic · Auth · Trust Ledger · Checkpoints   |
-+----------------+----------------------------------+-------------------+
-                 | SQLite / PostgreSQL              | Lease / Heartbeat
-+----------------v----------------+   +-------------v-------------------+
-|  DB + Fernet Encrypted Secrets  |   |   OWL Runner (apps/runner)      |
-+---------------------------------+   |  - Omega Runtime (Node/TS)      |
-                                      |  - Tirion CLI (headless)        |
-                                      |  - Docker Sandbox & SonarQube   |
-                                      +---------------------------------+`}
-          </pre>
+        <section className="rounded-xl bg-[#1A1718] border border-white/10 p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif text-[22px] text-[#FBF8F4]">Monorepo Topology</h2>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#B98B99]">
+              3-TIER DECOUPLED ARCHITECTURE
+            </span>
+          </div>
+
+          <div className="space-y-3 font-mono text-[12px]">
+            {/* Layer 1: Web App */}
+            <div className="rounded-xl bg-[#110F10] border border-[#60A5FA]/35 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-[10px] uppercase text-[#60A5FA]">Layer 1 · Presentation</div>
+                <div className="text-[14px] font-semibold text-[#FBF8F4] mt-0.5">
+                  OWL Web App <span className="text-[#A89FA5] font-normal">(apps/web)</span>
+                </div>
+              </div>
+              <div className="text-[11px] text-[#D8D1D5]">
+                Next.js App Router · TypeScript · Tailwind CSS · SSE Live Stream
+              </div>
+            </div>
+
+            <div className="flex justify-center text-[11px] text-[#A89FA5]">↓ HTTP / SSE</div>
+
+            {/* Layer 2: Control Plane */}
+            <div className="rounded-xl bg-[#110F10] border border-[#793D53]/60 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-[10px] uppercase text-[#B98B99]">Layer 2 · Control Plane</div>
+                <div className="text-[14px] font-semibold text-[#FBF8F4] mt-0.5">
+                  OWL FastAPI Server <span className="text-[#A89FA5] font-normal">(apps/api)</span>
+                </div>
+              </div>
+              <div className="text-[11px] text-[#D8D1D5]">
+                FastAPI · SQLAlchemy · Alembic · Auth · Trust Ledger · Checkpoints
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+              <div className="space-y-2">
+                <div className="text-center text-[11px] text-[#A89FA5]">↓ SQLite / PostgreSQL</div>
+                <div className="rounded-xl bg-[#110F10] border border-[#B58A62]/40 p-4 space-y-1.5 h-full">
+                  <div className="text-[10px] uppercase text-[#B58A62]">Persistence &amp; Secrets</div>
+                  <div className="text-[13px] font-semibold text-[#FBF8F4]">
+                    Database + Fernet Secrets
+                  </div>
+                  <p className="text-[11px] text-[#A89FA5]">
+                    Encrypted provider keys, Trust Ledger events, checkpoints, and verification records.
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-center text-[11px] text-[#A89FA5]">↓ Lease / Heartbeat</div>
+                <div className="rounded-xl bg-[#110F10] border border-[#648675]/45 p-4 space-y-2 h-full">
+                  <div className="text-[10px] uppercase text-[#648675]">Layer 3 · Execution Runner</div>
+                  <div className="text-[13px] font-semibold text-[#FBF8F4]">
+                    OWL Runner <span className="text-[#A89FA5] font-normal">(apps/runner)</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 text-[10px] text-[#D8D1D5]">
+                    <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/10">Omega Runtime (TS)</span>
+                    <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/10">Tirion CLI</span>
+                    <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/10">Docker Sandbox</span>
+                    <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/10">SonarQube</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
         <section className="rounded-xl bg-[#1A1718] border border-white/10 p-6 space-y-4">
           <h2 className="font-serif text-[22px] text-[#FBF8F4]">Task Lifecycle &amp; Crash Recovery</h2>
-          <div className="p-4 rounded-lg bg-[#110F10] border border-white/10 font-mono text-[12px] text-[#B98B99] overflow-x-auto">
-            CREATED → UNDERSTANDING → PLANNING → (WAITING_FOR_APPROVAL) → READY → RUNNING → (PAUSED | RECOVERING) → VERIFYING → COMPLETED | PARTIALLY_COMPLETED | FAILED | BLOCKED
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+            {[
+              { label: "CREATED", cls: "border-white/15 text-[#D8D1D5]" },
+              { label: "PLANNING", cls: "border-white/15 text-[#D8D1D5]" },
+              { label: "WAITING_FOR_APPROVAL", cls: "border-[#B58A62]/50 text-[#B58A62]" },
+              { label: "RUNNING", cls: "border-[#60A5FA]/50 text-[#60A5FA]" },
+              { label: "RECOVERING", cls: "border-[#B98B99]/50 text-[#B98B99]" },
+              { label: "VERIFYING", cls: "border-[#648675]/50 text-[#648675]" },
+              { label: "COMPLETED", cls: "border-[#648675] bg-[#648675]/15 text-[#A7DFC2]" },
+            ].map((st, i) => (
+              <React.Fragment key={st.label}>
+                {i > 0 && <span className="text-[#A89FA5]">→</span>}
+                <span className={`px-2.5 py-1 rounded-md border bg-[#110F10] ${st.cls}`}>
+                  {st.label}
+                </span>
+              </React.Fragment>
+            ))}
           </div>
           <p className="text-[14px] text-[#A89FA5] leading-relaxed">
             Every Omega superstep persists a <code className="font-mono text-[#F4F0EB]">Checkpoint</code> row
