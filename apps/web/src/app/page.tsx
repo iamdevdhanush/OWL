@@ -9,7 +9,8 @@ import {
   Sun,
 } from "lucide-react";
 import { API_BASE, apiFetch, getStoredToken, setStoredToken } from "@/lib/api";
-import { DEMO_BANNER_TEXT, DEMO_REPO, DEMO_TASK, DEMO_VERIFICATION } from "@/lib/demoData";
+import { DEMO_BANNER_TEXT, DEMO_REPO, DEMO_TASK, DEMO_TRUST_LEDGER, DEMO_VERIFICATION } from "@/lib/demoData";
+import { DEMO_ARTIFACTS } from "@/lib/demoArtifacts";
 import {
   JobTimeline,
   MorningReportView,
@@ -103,9 +104,12 @@ export default function OwlApp() {
 
   useEffect(() => {
     const t = getStoredToken();
+    const demoActive = typeof window !== "undefined" ? localStorage.getItem("owl_demo_active") === "1" : false;
     if (t) {
       setToken(t);
       setScreen("overview");
+    } else if (demoActive) {
+      enterDemoMode();
     }
     loadHealth().catch((err) => {
       setStatusMessage(err instanceof Error ? err.message : "Failed to load system health.");
@@ -200,14 +204,34 @@ export default function OwlApp() {
     }
   }
 
+  function getDemoEvents() {
+    return DEMO_TRUST_LEDGER.map((rec, idx) => ({
+      id: rec.eventId,
+      event_type: rec.eventType,
+      capability: rec.actor.toLowerCase().split(" ")[0],
+      message: `${rec.description} (${rec.relatedRef})`,
+      created_at: new Date(Date.UTC(2026, 11, 20, 22, 42 + idx * 15)).toISOString(),
+    }));
+  }
+
+  function getDemoReport() {
+    const mr = DEMO_ARTIFACTS.find((a) => a.filename === "MORNING_REPORT.md") || DEMO_ARTIFACTS[DEMO_ARTIFACTS.length - 1];
+    return { task_id: DEMO_TASK.id, markdown: mr.content };
+  }
+
   function enterDemoMode() {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("owl_demo_active", "1");
+    }
     setDemoMode(true);
-    setUser({ email: "demo@owl.local", name: "Demo Operator" });
+    setUser({ email: "demo@nexus-commerce.owl.local", name: "Nexus Commerce" });
     setRepos([DEMO_REPO]);
     setTasks([DEMO_TASK]);
     setComposerRepoId(DEMO_REPO.id);
     setSelectedTask(DEMO_TASK);
+    setTaskEvents(getDemoEvents());
     setVerification(DEMO_VERIFICATION);
+    setReport(getDemoReport());
     setScreen("overview");
   }
 
@@ -220,6 +244,9 @@ export default function OwlApp() {
       const res = await apiFetch<AnyObj>(endpoint, { method: "POST", body: JSON.stringify(body) });
       setStoredToken(res.access_token);
       setToken(res.access_token);
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("owl_demo_active");
+      }
       setDemoMode(false);
       setUser(res.user);
       setScreen("overview");
@@ -231,6 +258,9 @@ export default function OwlApp() {
   function handleLogout() {
     setStoredToken(null);
     setToken(null);
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("owl_demo_active");
+    }
     setDemoMode(false);
     setUser(null);
     setScreen("onboarding");
@@ -272,10 +302,8 @@ export default function OwlApp() {
     if (demoMode) {
       setSelectedTask(DEMO_TASK);
       setVerification(DEMO_VERIFICATION);
-      setTaskEvents([
-        { id: "e1", event_type: "task_created", capability: "planner", message: "[DEMO] Planned 5-step workflow", created_at: DEMO_TASK.created_at },
-        { id: "e2", event_type: "step_completed", capability: "testing", message: "[DEMO] pytest: 4 passed, 0 failed", created_at: DEMO_TASK.created_at },
-      ]);
+      setTaskEvents(getDemoEvents());
+      setReport(getDemoReport());
       setScreen(targetScreen);
       return;
     }
@@ -553,15 +581,6 @@ export default function OwlApp() {
 
   return (
     <div className="min-h-screen flex flex-col bg-owl-bg text-owl-text">
-      {demoMode && (
-        <div className="bg-[#B58A62]/15 border-b border-[#B58A62]/40 px-6 py-2 font-mono text-[11px] font-medium text-[#B58A62] flex items-center justify-between">
-          <span>{DEMO_BANNER_TEXT}</span>
-          <button onClick={handleLogout} className="underline uppercase">
-            Exit Demo
-          </button>
-        </div>
-      )}
-
       {/* UNIFIED EDITORIAL HEADER */}
       <header className="bg-owl-surface/95 backdrop-blur-sm border-b border-owl-border px-6 sticky top-0 z-20">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
@@ -599,13 +618,13 @@ export default function OwlApp() {
 
           <div className="flex items-center gap-2.5 font-mono text-[10px] py-2">
             <span
-              title={`Runner: ${health?.diagnostics?.runner || "offline"}`}
+              title={`Runner: ${demoMode ? "online" : health?.diagnostics?.runner || "offline"}`}
               className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-owl-border bg-owl-bg font-medium uppercase ${
-                health?.diagnostics?.runner === "online" ? "text-[#648675]" : "text-[#B76C70]"
+                demoMode || health?.diagnostics?.runner === "online" ? "text-[#648675]" : "text-[#B76C70]"
               }`}
             >
               <ServiceIcon service="runner" className="w-3 h-3" />
-              {(health?.diagnostics?.runner || "offline").toUpperCase()}
+              {(demoMode ? "ONLINE" : health?.diagnostics?.runner || "offline").toUpperCase()}
             </span>
             <button
               type="button"
@@ -691,7 +710,7 @@ export default function OwlApp() {
                   value={composerPrompt}
                   onChange={(e) => setComposerPrompt(e.target.value)}
                   placeholder="Investigate this repository, fix safe high-priority issues, run tests, and prepare a morning report."
-                  className="owl-input w-full resize-none px-4 py-3 text-[14px] placeholder:text-owl-muted/80"
+                  className="w-full resize-none px-4 py-3 text-[14px] bg-[#FBF8F4] text-[#171416] placeholder:text-[#7A6F75] border border-[#DED5D4] rounded-lg transition-colors focus:outline-none focus:border-[#793D53] focus:ring-2 focus:ring-[#793D53]/25"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <div className="flex flex-wrap items-center gap-2">
