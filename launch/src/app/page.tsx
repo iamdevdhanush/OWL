@@ -81,7 +81,7 @@ export default function HomePage() {
           {/* CLOUDFLARE-INSPIRED BURGUNDY HERO BANNER */}
           <div className="owl-hero-beam-wrap">
             <div
-              className="relative rounded-[14.5px] overflow-hidden px-6 sm:px-12 py-20 sm:py-28 text-center"
+              className="relative rounded-[14.5px] overflow-hidden px-5 sm:px-12 py-14 sm:py-28 text-center"
               style={{
                 backgroundColor: "#542638",
                 backgroundImage:
@@ -101,7 +101,7 @@ export default function HomePage() {
                   <span>Autonomous Engineering Agent</span>
                 </div>
 
-                <h1 className="font-serif text-[40px] sm:text-[56px] leading-[1.06] tracking-tight text-[#FBF8F4]">
+                <h1 className="font-serif text-[34px] sm:text-[56px] leading-[1.08] sm:leading-[1.06] tracking-tight text-[#FBF8F4]">
                   Give OWL the night.
                   <br />
                   Wake up to verified code.
