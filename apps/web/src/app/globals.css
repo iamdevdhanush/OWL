@@ -111,10 +111,10 @@ body {
 .owl-beam-wrap {
   position: relative;
   background-color: var(--owl-border);
-  padding: 1.5px;
+  padding: 2px;
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 2px 6px rgba(23, 20, 22, 0.06);
+  box-shadow: 0 2px 14px rgba(212, 175, 55, 0.16);
 }
 
 .owl-beam-wrap::before {
@@ -127,20 +127,21 @@ body {
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    transparent 285deg,
-    rgba(200, 162, 90, 0.28) 320deg,
-    #C8A25A 342deg,
-    #E2C27D 354deg,
+    transparent 275deg,
+    rgba(212, 175, 55, 0.35) 305deg,
+    #D4AF37 332deg,
+    #F6DC8D 348deg,
+    #FFF3C4 355deg,
     transparent 360deg
   );
-  animation: owl-beam-spin 9s linear infinite;
+  animation: owl-beam-spin 7.5s linear infinite;
   pointer-events: none;
 }
 
 .owl-beam-inner {
   position: relative;
   background-color: var(--owl-surface);
-  border-radius: 8.5px;
+  border-radius: 8px;
 }
 
 .owl-reveal {
@@ -152,4 +153,27 @@ body {
   .owl-beam-wrap::before {
     animation: none;
   }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--owl-border) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--owl-border);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--owl-text-muted);
 }

@@ -4,8 +4,7 @@ def calculate_discount(price: float, percent: float) -> float:
         raise ValueError("price must be non-negative")
     if percent < 0 or percent > 100:
         raise ValueError("percent must be between 0 and 100")
-    # Deliberate bug for OWL vertical slice: subtracts percent directly instead of percentage of price
-    return round(price - percent, 2)
+    return round(price * (1 - percent / 100), 2)
 
 
 def format_currency(amount: float, symbol: str = "$") -> str:

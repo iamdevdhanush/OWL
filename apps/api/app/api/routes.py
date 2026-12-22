@@ -941,6 +941,7 @@ async def runner_next_task(runner_name: str = Query(...), db: AsyncSession = Dep
         .where(Task.id == task.id, Task.state.in_([TaskState.READY, TaskState.RECOVERING]))
         .values(
             state=TaskState.RUNNING,
+            started_at=task.started_at or _utcnow(),
             lease_expires_at=_utcnow() + timedelta(seconds=30),
             runner_id=runner.id if runner else None,
         )

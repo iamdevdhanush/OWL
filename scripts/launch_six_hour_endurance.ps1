@@ -37,11 +37,16 @@ if (Test-Path $EnvFile) {
 }
 
 # 3. Verify Docker & PostgreSQL
+$prevPref = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 $null = docker info 2>&1
-if ($LASTEXITCODE -ne 0) {
-    throw "Docker daemon is not reachable. Start Docker Desktop before launching endurance."
+$dockerOk = ($LASTEXITCODE -eq 0)
+if (-not $dockerOk) {
+    $ErrorActionPreference = $prevPref
+    throw "Docker daemon is not reachable. Start Docker Desktop (and 'Start-Service com.docker.service') before launching endurance."
 }
-docker compose -f (Join-Path $RepoRoot "docker-compose.yml") up -d postgres sonarqube | Out-Null
+docker compose -f (Join-Path $RepoRoot "docker-compose.yml") up -d postgres sonarqube 2>&1 | Out-Null
+$ErrorActionPreference = $prevPref
 
 # 4. Run Alembic migrations & prerequisite check
 python (Join-Path $RepoRoot "scripts\check_prerequisites.py")

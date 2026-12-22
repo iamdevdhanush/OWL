@@ -1,0 +1,89 @@
+import React from "react";
+import Link from "next/link";
+import { OwlMark, OwlWordmark } from "@/components/OwlShell";
+
+export function SiteHeader({ active = "" }: { active?: "home" | "features" | "architecture" | "install" | "docs" | "" }) {
+  const nav = [
+    { id: "features", href: "/features/", label: "Features" },
+    { id: "architecture", href: "/architecture/", label: "Architecture" },
+    { id: "install", href: "/install/", label: "Install" },
+    { id: "docs", href: "/docs/", label: "Docs" },
+  ] as const;
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-white/10 bg-[#141213]/90 backdrop-blur-md">
+      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="OWL Home">
+          <OwlMark className="w-6 h-6 text-[#F4F0EB]" inverted />
+          <OwlWordmark className="h-[20px] w-auto text-[#F4F0EB]" />
+        </Link>
+
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-7 text-[13px] text-[#B8B0B5]">
+          {nav.map((item) => (
+            <Link
+              key={item.id}
+              href={item.href}
+              className={
+                active === item.id
+                  ? "text-[#F4F0EB] font-medium transition-colors"
+                  : "hover:text-[#F4F0EB] transition-colors"
+              }
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-3">
+          <Link
+            href="/console/"
+            className="hidden sm:inline-block text-[13px] text-[#B8B0B5] hover:text-[#F4F0EB] transition-colors"
+          >
+            Web Console
+          </Link>
+          <Link
+            href="/install/"
+            className="px-4 py-2 rounded-full bg-[#F4F0EB] text-[#141213] text-[13px] font-semibold hover:bg-white transition-colors"
+          >
+            Install OWL
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-white/10 py-12 bg-[#141213] text-[#A89FA5]">
+      <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2.5 text-[#F4F0EB]">
+            <OwlMark className="w-5 h-5" inverted />
+            <OwlWordmark className="h-[18px] w-auto" />
+          </div>
+          <p className="text-[12px] max-w-md">
+            Give OWL the night. Get the work by morning. Autonomous software engineering with Omega, Tirion, Docker, and SonarQube.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-6 text-[13px]">
+          <Link href="/features/" className="hover:text-[#F4F0EB]">Features</Link>
+          <Link href="/architecture/" className="hover:text-[#F4F0EB]">Architecture</Link>
+          <Link href="/install/" className="hover:text-[#F4F0EB]">Install</Link>
+          <Link href="/docs/" className="hover:text-[#F4F0EB]">Docs</Link>
+          <Link href="/console/" className="hover:text-[#F4F0EB]">Web Console</Link>
+          <a
+            href="https://github.com/iamdevdhanush/OWL"
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-[#F4F0EB]"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
