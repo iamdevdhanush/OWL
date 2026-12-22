@@ -48,13 +48,34 @@ export default function HomePage() {
       <main className="relative">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[680px]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[700px]"
           style={{
             backgroundImage:
-              "radial-gradient(ellipse 75% 55% at 50% -5%, rgba(121, 61, 83, 0.24), transparent 70%), radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.055) 1px, transparent 0)",
+              "radial-gradient(ellipse 75% 55% at 50% -5%, rgba(121, 61, 83, 0.22), transparent 70%), radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.13) 1px, transparent 0)",
             backgroundSize: "100% 100%, 24px 24px",
+            maskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%)",
           }}
         />
+        {/* SUBTLE WHITE ARCHITECTURAL GUTTER RAILS (DESKTOP) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden 2xl:flex justify-between absolute inset-x-6 top-10 h-[440px] font-mono text-[11px] text-white/25 select-none"
+        >
+          <div className="flex flex-col justify-between items-center border-l border-white/10 pl-3 py-2">
+            <span>+</span>
+            <span className="[writing-mode:vertical-rl] rotate-180 tracking-[0.28em] text-[10px]">
+              OWL // OVERNIGHT ENGINE
+            </span>
+            <span>+</span>
+          </div>
+          <div className="flex flex-col justify-between items-center border-r border-white/10 pr-3 py-2">
+            <span>+</span>
+            <span className="[writing-mode:vertical-rl] tracking-[0.28em] text-[10px]">
+              OMEGA · TIRION · DOCKER
+            </span>
+            <span>+</span>
+          </div>
+        </div>
         {/* HERO SECTION */}
         <section className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-14 space-y-8 owl-reveal">
           {/* CLOUDFLARE-INSPIRED BURGUNDY HERO BANNER */}
